@@ -90,27 +90,39 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Kółko / awatar -->
+                <!-- Kółko / logo gospodarstwa -->
                 <Border Width="44" Height="44"
                         CornerRadius="22"
                         BorderBrush="#1E293B"
                         BorderThickness="1.5"
-                        Background="#F8FAFC"
+                        Background="{Binding LogoKolor}"
                         Margin="0,0,16,0">
-                    <TextBlock Text="{Binding Inicjal}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontWeight="SemiBold"
-                               FontSize="15"
-                               Foreground="#1E293B"/>
+                    <Grid>
+                        <TextBlock Text="{Binding LogoTekst}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   FontSize="17"
+                                   Foreground="{Binding LogoTekstKolor}"/>
+                        <Ellipse Visibility="{Binding MaObrazekLogo, Converter={StaticResource BoolToVis}}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding LogoObrazekSource}" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
                 </Border>
 
-                <TextBlock Grid.Column="1"
-                           Text="{Binding Nazwa}"
-                           VerticalAlignment="Center"
-                           FontSize="16"
-                           Foreground="#0F172A"
-                           TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Nazwa}"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#0F172A"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding LiczbaProfiliText}"
+                               FontSize="11.5"
+                               Foreground="#64748B"
+                               Margin="0,1,0,0"/>
+                </StackPanel>
 
                 <TextBlock Grid.Column="2"
                            Text="🔒"

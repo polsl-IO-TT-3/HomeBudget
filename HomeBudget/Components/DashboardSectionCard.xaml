@@ -1,17 +1,55 @@
 ﻿<UserControl x:Class="HomeBudget.Components.DashboardSectionCard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Style="{StaticResource DashboardCardStyle}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Border x:Name="CardRootBorder"
+            Style="{StaticResource DashboardCardStyle}"
+            AllowDrop="{Binding IsDraggableHeader, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            PreviewDragEnter="CardRootBorder_PreviewDragOver"
+            PreviewDragOver="CardRootBorder_PreviewDragOver"
+            PreviewDragLeave="CardRootBorder_PreviewDragLeave"
+            PreviewDrop="CardRootBorder_PreviewDrop">
         <DockPanel>
-            <!-- Górny pasek z tytułem -->
-            <Border DockPanel.Dock="Top"
+            <!-- Górny pasek z tytułem (przeciągalny, gdy IsDraggableHeader=True) -->
+            <Border x:Name="HeaderBorder"
+                    DockPanel.Dock="Top"
                     Background="{Binding HeaderBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    Padding="8,7">
-                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                           FontSize="12"
-                           FontWeight="Bold"
-                           Foreground="{Binding HeaderForeground, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                           HorizontalAlignment="Center"/>
+                    Padding="8,7"
+                    PreviewMouseLeftButtonDown="HeaderBorder_PreviewMouseLeftButtonDown"
+                    PreviewMouseMove="HeaderBorder_PreviewMouseMove"
+                    PreviewMouseLeftButtonUp="HeaderBorder_PreviewMouseLeftButtonUp">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsDraggableHeader, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="Cursor" Value="SizeAll"/>
+                                <Setter Property="ToolTip" Value="Chwyć nagłówek myszką i przeciągnij na inną kategorię, aby zmienić kolejność"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <TextBlock Text="⋮⋮"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Opacity="0.65"
+                               Foreground="{Binding HeaderForeground, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"
+                               Margin="2,0,0,0"
+                               Visibility="{Binding IsDraggableHeader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"/>
+
+                    <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               Foreground="{Binding HeaderForeground, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="16,0"/>
+                </Grid>
             </Border>
 
             <!-- Dolny pasek SUMA (ukrywa się automatycznie, gdy TotalText jest pusty) -->
@@ -32,7 +70,7 @@
                 <DockPanel>
                     <TextBlock Text="SUMA" FontWeight="Bold" FontSize="11.5" Foreground="#1E293B"/>
                     <TextBlock Text="{Binding TotalText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                   FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Right" Foreground="#1E293B"/>
+                               FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Right" Foreground="#1E293B"/>
                 </DockPanel>
             </Border>
 

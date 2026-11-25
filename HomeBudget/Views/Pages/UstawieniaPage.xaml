@@ -1,0 +1,196 @@
+<Page x:Class="HomeBudget.UstawieniaPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:components="clr-namespace:HomeBudget.Components"
+      Title="Ustawienia"
+      Background="White">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,16">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+            <!-- 1. POWIADOMIENIA I PROGI % -->
+            <components:DashboardSectionCard Title="POWIADOMIENIA I PROGI BUDŻETOWE"
+                                             HeaderBackground="#BBA8EB"
+                                             Margin="0,0,0,16">
+                <StackPanel Margin="18,14">
+                    <!-- Próg budżetu ogólnego -->
+                    <DockPanel Margin="0,0,0,4">
+                        <Border DockPanel.Dock="Right" Background="#F3EEFC" CornerRadius="10" Padding="9,2">
+                            <TextBlock Text="{Binding BudgetWarningThresholdPercent, StringFormat={}{0}%}"
+                                       FontSize="12.5" FontWeight="Bold" Foreground="#5B3FA3"/>
+                        </Border>
+                        <TextBlock Text="Ostrzeżenie o zbliżaniu się do budżetu ogólnego:"
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Slider Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                            Value="{Binding BudgetWarningThresholdPercent, Mode=TwoWay}"
+                            Margin="0,0,0,14"/>
+
+                    <!-- Próg limitów kategorii -->
+                    <DockPanel Margin="0,0,0,4">
+                        <Border DockPanel.Dock="Right" Background="#F3EEFC" CornerRadius="10" Padding="9,2">
+                            <TextBlock Text="{Binding CategoryWarningThresholdPercent, StringFormat={}{0}%}"
+                                       FontSize="12.5" FontWeight="Bold" Foreground="#5B3FA3"/>
+                        </Border>
+                        <TextBlock Text="Ostrzeżenie o zbliżaniu się do limitu kategorii:"
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Slider Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                            Value="{Binding CategoryWarningThresholdPercent, Mode=TwoWay}"
+                            Margin="0,0,0,14"/>
+
+                    <!-- Ile dni przed terminem -->
+                    <DockPanel Margin="0,0,0,4">
+                        <Border DockPanel.Dock="Right" Background="#F3EEFC" CornerRadius="10" Padding="9,2">
+                            <TextBlock Text="{Binding ReminderDaysAhead, StringFormat={}{0} dni}"
+                                       FontSize="12.5" FontWeight="Bold" Foreground="#5B3FA3"/>
+                        </Border>
+                        <TextBlock Text="Przypomnienie o nadchodzącej opłacie cyklicznej przed terminem:"
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Slider Minimum="0" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding ReminderDaysAhead, Mode=TwoWay}"
+                            Margin="0,0,0,14"/>
+
+                    <Separator Margin="0,0,0,12"/>
+
+                    <!-- Tryb wyświetlania powiadomień -->
+                    <TextBlock Text="Kiedy powiadomienia mają się pojawiać?"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,8"/>
+
+                    <RadioButton GroupName="ReminderFrequencyMode"
+                                 IsChecked="{Binding IsEveryStartupMode, Mode=TwoWay}"
+                                 Content="Przy każdym uruchomieniu programu (zamknięcie ✕ ukrywa do restartu)"
+                                 FontSize="12" Foreground="#334155" Margin="0,0,0,6"/>
+
+                    <RadioButton GroupName="ReminderFrequencyMode"
+                                 IsChecked="{Binding IsOncePerDueDateMode, Mode=TwoWay}"
+                                 Content="Raz dla danego terminu / okresu (zamknięcie ✕ zapamiętuje i nie pokazuje ponownie)"
+                                 FontSize="12" Foreground="#334155" Margin="0,0,0,12"/>
+
+                    <Button Content="↺ Przywróć wszystkie zamknięte powiadomienia"
+                            Command="{Binding ResetDismissedRemindersCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Left"
+                            Height="30"
+                            FontSize="12"/>
+                </StackPanel>
+            </components:DashboardSectionCard>
+
+            <!-- 2. KOLORY PRZYPOMNIEŃ -->
+            <components:DashboardSectionCard Title="KOLORY PRZYPOMNIEŃ I ALERTÓW"
+                                             HeaderBackground="#F49AB8"
+                                             Margin="0,0,0,16">
+                <StackPanel Margin="18,14">
+                    <!-- Kolor alertów krytycznych -->
+                    <TextBlock Text="Alerty krytyczne (przekroczenie budżetu / zaległe opłaty):"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,6"/>
+                    <WrapPanel Loaded="CriticalColorsPanel_Loaded" Margin="0,0,0,8"/>
+                    <Border Background="{Binding CriticalBgHex}"
+                            BorderBrush="{Binding CriticalAccentHex}"
+                            BorderThickness="1.2"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,0,14">
+                        <TextBlock Text="🚨 Podgląd alertu krytycznego (np. przekroczony budżet lub zaległa opłata)"
+                                   Foreground="{Binding CriticalTextHex}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <!-- Kolor ostrzeżeń i nadchodzących przypomnień -->
+                    <TextBlock Text="Ostrzeżenia i nadchodzące przypomnienia (zbliżanie się do limitu / nadchodzące opłaty):"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,6"/>
+                    <WrapPanel Loaded="WarningColorsPanel_Loaded" Margin="0,0,0,8"/>
+                    <Border Background="{Binding WarningBgHex}"
+                            BorderBrush="{Binding WarningAccentHex}"
+                            BorderThickness="1.2"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,0,12">
+                        <TextBlock Text="⚠️ Podgląd ostrzeżenia (np. zbliżasz się do limitu lub nadchodząca opłata)"
+                                   Foreground="{Binding WarningTextHex}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <Button Content="↩ Przywróć domyślne kolory powiadomień"
+                            Click="ResetAlertColors_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Left"
+                            Height="30"
+                            FontSize="12"/>
+                </StackPanel>
+            </components:DashboardSectionCard>
+
+            <!-- 3. LOKALIZACJA BAZY DANYCH -->
+            <components:DashboardSectionCard Title="BAZA DANYCH (OSOBNY PLIK JSON NA GOSPODARSTWO)"
+                                             HeaderBackground="#8FD3C7"
+                                             HeaderForeground="#1E293B">
+                <StackPanel Margin="18,14">
+                    <TextBlock Text="Folder z plikami gospodarstw:"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding DatabasePath, Mode=OneWay}"
+                             IsReadOnly="True"
+                             Height="32"
+                             VerticalContentAlignment="Center"
+                             Padding="8,0"
+                             FontFamily="Consolas"
+                             FontSize="11.5"
+                             Background="#F8FAFC"
+                             BorderBrush="#CBD5E1"
+                             Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Plik JSON aktualnego gospodarstwa:"
+                               FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding CurrentHouseholdFilePath, Mode=OneWay}"
+                             IsReadOnly="True"
+                             Height="30"
+                             VerticalContentAlignment="Center"
+                             Padding="8,0"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             Foreground="#475569"
+                             Background="#F8FAFC"
+                             BorderBrush="#E2E8F0"
+                             Margin="0,0,0,12"/>
+
+                    <WrapPanel Margin="0,0,0,14">
+                        <Button Content="📁 Zmień folder zapisu..."
+                                Command="{Binding ChangeDatabasePathCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="32"
+                                Margin="0,0,8,6"/>
+                        <Button Content="📂 Otwórz folder"
+                                Command="{Binding OpenDatabaseFolderCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Height="32"
+                                Margin="0,0,8,6"/>
+                        <Button Content="↩ Domyślny folder"
+                                Command="{Binding ResetDatabasePathCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Height="32"
+                                Margin="0,0,0,6"/>
+                    </WrapPanel>
+
+                    <Separator Margin="0,0,0,14"/>
+
+                    <TextBlock Text="Wczytywanie danych z pliku:"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,8"/>
+
+                    <Button Style="{StaticResource ActionTileButtonStyle}"
+                            Command="{Binding ImportBackupCommand}"
+                            ToolTip="Wczytaj wyeksportowany plik JSON gospodarstwa lub pełną bazę danych">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="42" Height="42" CornerRadius="10" Background="#EDE9FE" Margin="0,0,12,0">
+                                <TextBlock Text="📥" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Załaduj dane z pliku (JSON)" FontSize="13.5" FontWeight="Bold" Foreground="#1E293B"/>
+                                <TextBlock Text="Importuj kopię zapasową gospodarstwa lub pełny plik bazy danych" FontSize="11.5" Foreground="#64748B"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </components:DashboardSectionCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

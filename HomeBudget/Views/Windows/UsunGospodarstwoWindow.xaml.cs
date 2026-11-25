@@ -1,22 +1,21 @@
-using System.Windows;
+﻿using System.Windows;
 
 namespace HomeBudget
 {
-    public partial class LogowanieWindow : Window
+    public partial class UsunGospodarstwoWindow : Window
     {
         private readonly Gospodarstwo _gospodarstwo;
 
-        public LogowanieWindow(Gospodarstwo gospodarstwo, string tytulOkna = "Logowanie", string tekstPrzycisku = "Loguj")
+        public UsunGospodarstwoWindow(Gospodarstwo gospodarstwo)
         {
             InitializeComponent();
             _gospodarstwo = gospodarstwo;
-            Title = tytulOkna;
-            WorkspaceTitleText.Text = gospodarstwo.Nazwa;
-            ConfirmButton.Content = tekstPrzycisku;
+            OpisText.Text = $"Czy na pewno chcesz trwale usunąć „{gospodarstwo.Nazwa}”?";
+
             HasloBox.Focus();
         }
 
-        private void Loguj_Click(object sender, RoutedEventArgs e)
+        private void Usun_Click(object sender, RoutedEventArgs e)
         {
             if (_gospodarstwo.SprawdzHaslo(HasloBox.Password))
             {
@@ -25,7 +24,7 @@ namespace HomeBudget
             }
             else
             {
-                ErrorText.Text = "Nieprawidłowe hasło. Spróbuj ponownie.";
+                ErrorText.Text = "Nieprawidłowe hasło. Gospodarstwo nie zostało usunięte.";
                 HasloBox.Clear();
                 HasloBox.Focus();
             }

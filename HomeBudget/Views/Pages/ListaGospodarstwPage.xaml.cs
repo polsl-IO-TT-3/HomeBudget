@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using HomeBudget.Services;
 
 namespace HomeBudget
 {
@@ -8,7 +9,7 @@ namespace HomeBudget
         public ListaGospodarstwPage()
         {
             InitializeComponent();
-            ListaGospodarstw.ItemsSource = BazaDanych.Gospodarstwa;
+            ListaGospodarstw.ItemsSource = BudgetApiProvider.Current.GetHouseholds();
             Loaded += (s, e) =>
             {
                 var okno = Window.GetWindow(this);
