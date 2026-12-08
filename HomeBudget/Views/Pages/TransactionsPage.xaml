@@ -1,0 +1,59 @@
+<UserControl x:Class="HomeBudget.TransactionsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:components="clr-namespace:HomeBudget.Components">
+    <DockPanel Margin="16">
+        <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,14">
+            <Button Click="AddTransaction_Click" Style="{StaticResource TileButton}" Margin="0,0,6,0"
+                    AutomationProperties.Name="Dodaj transakcję">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#EDE9FE" CornerRadius="12" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Dodaj transakcję" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                        <TextBlock Text="Wydatek lub przychód" Foreground="#526079" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+            </Button>
+            <Button Click="EditTransaction_Click" IsEnabled="{Binding HasSelectedTransaction}"
+                    Style="{StaticResource TileButton}" Margin="6,0" AutomationProperties.Name="Edytuj transakcję">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#E0F2FE" CornerRadius="12" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Edytuj transakcję" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Button>
+            <Button Click="DeleteTransaction_Click" IsEnabled="{Binding HasSelectedTransaction}"
+                    Style="{StaticResource TileButton}" Margin="6,0,0,0" AutomationProperties.Name="Usuń zaznaczoną transakcję">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#FCE8EC" CornerRadius="12" Margin="0,0,10,0">
+                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="#AD2E40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Usuń zaznaczoną transakcję" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Button>
+        </UniformGrid>
+        <components:DashboardSectionCard
+                                         Title="TRANSAKCJE W WYBRANYM MIESIĄCU"
+                                         HeaderBackground="#BBA8EB">
+            <DataGrid ItemsSource="{Binding MonthlyTransactions}" SelectedItem="{Binding SelectedTransaction}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                          CanUserAddRows="False" CanUserDeleteRows="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                          Background="White" RowHeight="30">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="84"/>
+                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryName}" Width="*" MinWidth="76"/>
+                        <DataGridTextColumn Header="OPIS / TYTUŁ" Binding="{Binding Title}" Width="1.3*" MinWidth="75"/>
+                        <DataGridTextColumn Header="OD KOGO" Binding="{Binding PersonLabel}" Width="85"/>
+                        <DataGridTextColumn Header="TYP" Binding="{Binding TypeLabel}" Width="66"/>
+                        <DataGridTextColumn Header="CYKLICZNA" Binding="{Binding RecurrenceLabel}"
+                                            SortMemberPath="IsRecurring" Width="76"/>
+                        <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="86"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+        </components:DashboardSectionCard>
+    </DockPanel>
+</UserControl>

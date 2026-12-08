@@ -9,9 +9,6 @@
 		<ApplicationIcon>Assets\hb.ico</ApplicationIcon>
 	</PropertyGroup>
 
-	<ItemGroup>
-	  <None Remove="Assets\hb.ico" />
-	</ItemGroup>
 
 	<ItemGroup>
 	  <Resource Include="Assets\hb.ico" />

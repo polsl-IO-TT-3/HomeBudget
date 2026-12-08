@@ -1,0 +1,58 @@
+<Window x:Class="HomeBudget.Components.DeleteTransactionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Usuwanie transakcji"
+        Width="530" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" Background="#FFFFFF" Language="pl-PL"
+        FocusManager.FocusedElement="{Binding ElementName=CancelButton}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="24,22,24,20">
+            <TextBlock Text="Usunąć transakcję cykliczną?"
+                       Foreground="#0F172A" FontSize="20" FontWeight="SemiBold"/>
+
+            <Border Margin="0,14,0,12" Padding="14,11"
+                    Background="#F8FAFC" BorderBrush="#E2E8F0"
+                    BorderThickness="1" CornerRadius="6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock x:Name="TransactionTitleText" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="#0F172A" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                        <TextBlock x:Name="MonthText" Foreground="#475569" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="AmountText" Grid.Column="1" VerticalAlignment="Center"
+                               Foreground="#0F172A" FontWeight="SemiBold"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Wybierz, z których miesięcy usunąć transakcję. Wcześniejsze wpisy zostaną zachowane."
+                       Foreground="#475569" FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#E2E8F0"
+                BorderThickness="0,1,0,0" Padding="24,14">
+            <DockPanel LastChildFill="False">
+                <Button x:Name="CancelButton" DockPanel.Dock="Left" Content="Anuluj"
+                        IsCancel="True" MinWidth="80" Style="{StaticResource SecondaryButtonStyle}"/>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="ThisMonthButton" Content="Tylko ten miesiąc" MinWidth="132"
+                            Margin="0,0,8,0" Click="DeleteThisMonth_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+                    <Button x:Name="FutureMonthsButton" Content="Ten i przyszłe miesiące" MinWidth="158"
+                            Click="DeleteFutureMonths_Click" Style="{StaticResource DangerButtonStyle}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,67 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using HomeBudget.Services;
+using Microsoft.Win32;
+
+namespace HomeBudget;
+
+public partial class DashboardPage : UserControl
+{
+    private readonly DashboardSession _session;
+    private readonly BudgetPreviewPage _preview;
+    private readonly Action _logout;
+
+    internal DashboardPage(DashboardSession session, Action logout)
+    {
+        InitializeComponent();
+        _session = session;
+        _logout = logout;
+        _preview = new BudgetPreviewPage(session);
+        var transactions = new BudgetTransactions(session);
+
+        PreviewTab.Content = _preview;
+        TransactionsTab.Content = new TransactionsPage(transactions);
+        CategoriesTab.Content = new CategoriesPage(transactions);
+        ProfilesTab.Content = new ProfilesPage(session);
+        SettingsTab.Content = new SettingsPage(session);
+        ReminderList.ItemsSource = _preview.Reminders;
+        DataContext = session;
+    }
+
+    private void ExportBackup_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            FileName = $"Budzet_{_session.Workspace.Nazwa}_{_session.SelectedMonth:yyyy_MM}.json",
+            Filter = "Plik JSON (*.json)|*.json"
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+            return;
+
+        try
+        {
+            _session.Export(dialog.FileName);
+            _session.StatusMessage = $"Wyeksportowano dane do pliku {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex)
+        {
+            _session.StatusMessage = ex.Message;
+        }
+    }
+
+    private void Logout_Click(object sender, RoutedEventArgs e) => _logout();
+
+    private void PayReminder_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: PrzypomnienieItem reminder })
+            _preview.MarkPaid(reminder);
+    }
+
+    private void DismissReminder_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: PrzypomnienieItem item })
+            _preview.DismissReminder(item);
+    }
+}

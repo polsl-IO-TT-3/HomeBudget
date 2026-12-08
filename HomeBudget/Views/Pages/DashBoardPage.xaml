@@ -1,0 +1,83 @@
+<UserControl x:Class="HomeBudget.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="#F8FAFC">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="BoolToVis"/></UserControl.Resources>
+    <DockPanel Margin="16,12,16,8">
+        <!-- Górny pasek nawigacji -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Gospodarstwo: " Foreground="#64748B" FontSize="13"/>
+                <TextBlock Text="{Binding Workspace.Nazwa}" FontWeight="Bold" Foreground="#1E293B" FontSize="13"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Eksportuj JSON"
+                        Click="ExportBackup_Click"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Height="30"
+                        Margin="0,0,8,0"
+                        ToolTip="Zapisz kopię zapasową gospodarstwa do pliku JSON"/>
+                <Button Content="Zmień gospodarstwo / Wyloguj"
+                        Click="Logout_Click"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Height="30"
+                        ToolTip="Wróć do wyboru gospodarstwa"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Osobne, zamykane paski przypomnień dla każdej opłaty cyklicznej -->
+        <ScrollViewer DockPanel.Dock="Top" MaxHeight="155" VerticalScrollBarVisibility="Auto">
+        <ItemsControl
+                      x:Name="ReminderList"
+                      Margin="0,0,0,6">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{Binding BackgroundColor}"
+                            BorderBrush="#24000000"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10,5"
+                            Margin="0,0,0,6">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Content="✕"
+                                    Click="DismissReminder_Click"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="#433A71"
+                                    FontWeight="Bold"
+                                    FontSize="12"
+                                    Padding="6,0"
+                                    Cursor="Hand"
+                                    Style="{StaticResource SecondaryButtonStyle}" ToolTip="Zamknij powiadomienie"/>
+                            <Button DockPanel.Dock="Right" Content="Opłacono" Click="PayReminder_Click" Margin="8,0"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Visibility="{Binding IsPayment, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="{Binding Message}"
+                                       Foreground="{Binding TextBrush}"
+                                       FontWeight="SemiBold"
+                                       FontSize="12.5"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Dolny pasek statusu -->
+        <StatusBar DockPanel.Dock="Bottom" Background="Transparent" Margin="0,6,0,0">
+            <StatusBarItem Content="{Binding StatusMessage}" Foreground="#64748B" FontSize="11.5"/>
+        </StatusBar>
+
+        <TabControl Background="White" BorderBrush="#CBD5E1">
+            <TabItem x:Name="PreviewTab" Header="  Panel podglądu  " FontSize="13" FontWeight="SemiBold"/>
+            <TabItem x:Name="TransactionsTab" Header="  Transakcje  " FontSize="13" FontWeight="SemiBold"/>
+            <TabItem x:Name="CategoriesTab" Header="  Kategorie  " FontSize="13" FontWeight="SemiBold"/>
+            <TabItem x:Name="ProfilesTab" Header="  Profile  " FontSize="13" FontWeight="SemiBold"/>
+            <TabItem x:Name="SettingsTab" Header="  Ustawienia  " FontSize="13" FontWeight="SemiBold"/>
+        </TabControl>
+    </DockPanel>
+</UserControl>

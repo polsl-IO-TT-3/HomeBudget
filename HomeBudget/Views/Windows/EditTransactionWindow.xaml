@@ -1,0 +1,90 @@
+<Window x:Class="HomeBudget.EditTransactionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:components="clr-namespace:HomeBudget.Components"
+        Title="Edycja transakcji"
+        Width="420" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#F8FAFC" Language="pl-PL">
+    <StackPanel Margin="24">
+        <StackPanel.Resources>
+            <Style TargetType="Label">
+                <Setter Property="Padding" Value="0,0,0,4"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="MinHeight" Value="28"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="6,0"/>
+            </Style>
+            <Style TargetType="ComboBox">
+                <Setter Property="MinHeight" Value="28"/>
+            </Style>
+        </StackPanel.Resources>
+
+        <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="19" Margin="0,0,0,12"/>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><RadioButton x:Name="ExpenseInput" Content="Wydatek" Margin="0,0,18,0"/><RadioButton x:Name="IncomeInput" Content="Przychód"/></StackPanel>
+        <TextBlock x:Name="SeriesNotice" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+        <Label Content="Opis / tytuł" Target="{Binding ElementName=TitleInput}"/>
+        <TextBox x:Name="TitleInput" Margin="0,0,0,10"/>
+
+        <Label Content="Kategoria" Target="{Binding ElementName=CategoryInput}"/>
+        <ListBox x:Name="CategoryInput" Background="#F8FAFC" BorderBrush="#E2E8F0" Padding="4" MaxHeight="110" Margin="0,0,0,10" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><components:TilePanel PreferredTileWidth="128"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate><DataTemplate>
+                <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding DisplayIcon}" Margin="0,0,6,0"/><TextBlock Text="{Binding Name}" TextWrapping="Wrap"/></StackPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem"><Setter Property="Margin" Value="3"/><Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Chip" CornerRadius="6" Padding="9,5" Background="White" BorderBrush="#CBD5E1" BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="#F1F5F9"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#4338CA"/><Setter TargetName="Chip" Property="Background" Value="#EEF2FF"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#1E293B"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate></Setter.Value></Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Label Content="Kwota (zł)" Target="{Binding ElementName=AmountInput}"/>
+                <TextBox x:Name="AmountInput"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="Data" Target="{Binding ElementName=DateInput}"/>
+                <DatePicker x:Name="DateInput" MinHeight="28" DateValidationError="DateInput_ValidationError"/>
+            </StackPanel>
+        </Grid>
+
+<Label Content="Od kogo / domownik"/><ComboBox x:Name="PersonInput" Margin="0,0,0,10"/>
+
+        <StackPanel>
+            <CheckBox x:Name="RecurringInput" Content="Transakcja cykliczna" Margin="0,0,0,8"/>
+            <StackPanel x:Name="FrequencyPanel" IsEnabled="{Binding IsChecked, ElementName=RecurringInput}">
+                <Label Content="Częstotliwość" Target="{Binding ElementName=IntervalInput}"/>
+                <ComboBox x:Name="IntervalInput" DisplayMemberPath="Label"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" Foreground="#DC2626" TextWrapping="Wrap"
+                   Margin="0,10,0,4" MinHeight="18"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Anuluj" IsCancel="True" MinWidth="90" Margin="0,0,8,0"
+                    Style="{StaticResource SecondaryButtonStyle}"/>
+            <Button x:Name="SaveButton" Content="Zapisz" IsDefault="True" MinWidth="90" Click="Save_Click"
+                    Style="{StaticResource PrimaryButtonStyle}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

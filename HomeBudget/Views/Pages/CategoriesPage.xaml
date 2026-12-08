@@ -1,0 +1,102 @@
+<UserControl x:Class="HomeBudget.CategoriesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:components="clr-namespace:HomeBudget.Components">
+    <UserControl.Resources>
+        <Style x:Key="CategoryTile" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Surface" Background="White" BorderBrush="#D6DEE9"
+                            BorderThickness="1" CornerRadius="14" Padding="12">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#F7F6FF"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="#EEEAF9"/>
+                            <Setter TargetName="Surface" Property="BorderBrush" Value="#6756AD"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#433A71"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="2*"/>
+        </Grid.ColumnDefinitions>
+        <components:DashboardSectionCard Title="KATEGORIE BUDŻETOWE" HeaderBackground="#F39BBB" HeaderForeground="#442338">
+            <DockPanel Margin="10">
+                <Button DockPanel.Dock="Top" Click="AddCategory_Click" Style="{StaticResource TileButton}" Margin="4,0,4,6">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="36" Height="36" Background="#FCE7F3" CornerRadius="11" Margin="0,0,10,0">
+                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Nowa kategoria" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/>
+                    </DockPanel>
+                </Button>
+                <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedLimitCategory, Mode=TwoWay}"
+                         BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemContainerStyle="{StaticResource CategoryTile}" AutomationProperties.Name="Kategorie budżetowe">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><components:TilePanel PreferredTileWidth="220"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate><DataTemplate>
+                        <StackPanel>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="36" Height="36" Background="{Binding HeaderColor}" CornerRadius="12" Margin="0,0,9,0">
+                                    <TextBlock Text="{Binding DisplayIcon}" Foreground="#252235" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding LimitLabel}" Foreground="#475569" FontSize="11"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding SpendingLabel}" Foreground="#475569" FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </components:DashboardSectionCard>
+        <components:DashboardSectionCard Grid.Column="2" Title="USTAWIENIA WYBRANEJ KATEGORII"
+                                         HeaderBackground="#8FD3C7" HeaderForeground="#203831">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="14">
+                    <StackPanel.Style><Style TargetType="StackPanel">
+                        <Style.Triggers><DataTrigger Binding="{Binding SelectedLimitCategory}" Value="{x:Null}">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger></Style.Triggers>
+                    </Style></StackPanel.Style>
+                    <Border Padding="12" Background="#F4F6FA" CornerRadius="12" Margin="0,0,0,12">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="38" Height="38" Background="{Binding SelectedLimitCategory.HeaderColor}" CornerRadius="12" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding SelectedLimitCategory.DisplayIcon}" Foreground="#252235" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedLimitCategory.Name, TargetNullValue='Wybierz kategorię'}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedLimitCategory.SpendingLabel}" FontSize="11" Foreground="#475569" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Label Content="Miesięczny limit wydatków (zł)" Padding="0,0,0,5"/>
+                    <TextBox AutomationProperties.Name="Miesięczny limit wydatków" Text="{Binding NewLimitAmountText, UpdateSourceTrigger=PropertyChanged}" MinHeight="34"/>
+                    <DockPanel Margin="0,9,0,0">
+                        <Button DockPanel.Dock="Right" Content="Usuń limit" Click="ClearLimit_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"/>
+                        <Button Content="Zapisz limit" Click="SaveLimit_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding FormErrorMessage}" Foreground="#B91C1C" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    <Separator Margin="0,12"/>
+                    <TextBlock Text="Wyświetlanie na panelu podglądu" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <CheckBox Content="Pokazuj w tabeli limitów i podsumowaniu" IsChecked="{Binding SelectedLimitCategory.IsVisibleInSummary, Mode=OneWay}" Click="Summary_Click" Margin="0,0,0,8"/>
+                    <CheckBox Content="Pokazuj jako osobny kafelek" IsChecked="{Binding SelectedLimitCategory.ShowAsSeparateCard, Mode=OneWay}" Click="SeparateCard_Click"/>
+                    <Separator Margin="0,12"/>
+                    <Button Content="✎  Edytuj kategorię" Click="EditCategory_Click" Style="{StaticResource SecondaryButtonStyle}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </components:DashboardSectionCard>
+    </Grid>
+</UserControl>

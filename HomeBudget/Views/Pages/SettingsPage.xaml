@@ -1,0 +1,63 @@
+<UserControl x:Class="HomeBudget.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#252235"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Surface" Background="Transparent" CornerRadius="8" Padding="8,5">
+                        <DockPanel>
+                            <Grid Width="18" Height="18" Margin="0,0,9,0">
+                                <Ellipse x:Name="Ring" Stroke="#716985" StrokeThickness="2"/>
+                                <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#6253AB" Visibility="Collapsed"/>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#F2EFF8"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EAE4F6"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Ring" Property="Stroke" Value="#6253AB"/>
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Width="500" Margin="24" HorizontalAlignment="Left">
+            <TextBlock Text="Powiadomienia" FontSize="22" FontWeight="SemiBold" Foreground="#252235" Margin="0,0,0,14"/>
+            <Border Style="{StaticResource DashboardCardStyle}" Padding="18" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Limity kategorii" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Label Content="Ostrzegaj od wykorzystania" Target="{Binding ElementName=LimitThreshold}" VerticalAlignment="Center"/>
+                        <TextBox x:Name="LimitThreshold" Width="58" Height="30" HorizontalContentAlignment="Center"/>
+                        <TextBlock Text="%" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <RadioButton x:Name="LimitsAlways" GroupName="Limits" Content="Przy każdym uruchomieniu"/>
+                    <RadioButton x:Name="LimitsOnce" GroupName="Limits" Content="Tylko raz dla kategorii w danym miesiącu" Margin="0,0,0,10"/>
+                    <Button x:Name="WarningColor" Content="Kolor zbliżania się do limitu" Click="ChooseColor_Click"
+                            Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"/>
+                    <Button x:Name="ExceededColor" Content="Kolor osiągnięcia lub przekroczenia limitu" Click="ChooseColor_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource DashboardCardStyle}" Padding="18" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Płatności cykliczne" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <RadioButton x:Name="PaymentsAlways" GroupName="Payments" Content="Przy każdym uruchomieniu"/>
+                    <RadioButton x:Name="PaymentsOnce" GroupName="Payments" Content="Tylko raz dla danego terminu płatności" Margin="0,0,0,10"/>
+                    <Button x:Name="PaymentColor" Content="Kolor przypomnienia o płatności" Click="ChooseColor_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+                </StackPanel>
+            </Border>
+            <Button Content="Zapisz ustawienia" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left"/>
+            <TextBlock x:Name="Result" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#433A71"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

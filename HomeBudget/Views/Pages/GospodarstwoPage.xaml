@@ -1,0 +1,77 @@
+<UserControl x:Class="HomeBudget.GospodarstwoPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="#F8FAFC">
+    <Grid Margin="40">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0"
+                    Width="360"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <TextBlock Text="Nazwa gospodarstwa"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="#1E293B"
+                       Margin="0,0,0,6"/>
+            <TextBox x:Name="NazwaBox"
+                     Height="34"
+                     VerticalContentAlignment="Center"
+                     Padding="8,0"
+                     BorderBrush="#1E293B"
+                     BorderThickness="1.3"
+                     ToolTip="Wpisz nową nazwę gospodarstwa"
+                     Margin="0,0,0,16"/>
+
+            <!-- Potwierdzenie obecnym hasłem (ukryte, jeśli gospodarstwo nie ma hasła) -->
+            <StackPanel x:Name="StareHasloPanel" Margin="0,0,0,16">
+                <TextBlock Text="Obecne hasło (wymagane do zapisania zmian)"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#1E293B"
+                           Margin="0,0,0,6"/>
+                <PasswordBox x:Name="StareHasloBox"
+                             Height="34"
+                             VerticalContentAlignment="Center"
+                             Padding="8,0"
+                             BorderBrush="#1E293B"
+                             ToolTip="Wpisz obecne hasło"
+                             BorderThickness="1.3"/>
+            </StackPanel>
+
+            <TextBlock x:Name="NoweHasloLabel" Text="Nowe hasło (opcjonalnie)"
+                       FontSize="13" FontWeight="SemiBold" Foreground="#1E293B"
+                       Margin="0,0,0,6"/>
+            <PasswordBox x:Name="NoweHasloBox" Height="34"
+                         VerticalContentAlignment="Center" Padding="8,0"
+                         BorderBrush="#1E293B" BorderThickness="1.3"
+                         Margin="0,0,0,16"/>
+
+            <TextBlock x:Name="ErrorText"
+                       Foreground="#DC2626"
+                       FontSize="12.5"
+                       TextWrapping="Wrap"
+                       MinHeight="20"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Button Content="Wróć"
+        Width="100"
+        HorizontalAlignment="Left"
+        Click="Cofnij_Click"
+        Style="{StaticResource SecondaryButtonStyle}"
+        ToolTip="Anuluj i wróć do listy gospodarstw"/>
+
+            <Button x:Name="ZapiszButton" Content="Zapisz"
+        Width="110"
+        HorizontalAlignment="Right"
+        IsDefault="True"
+        Click="Zapisz_Click"
+        Style="{StaticResource PrimaryButtonStyle}"
+        ToolTip="Zapisz zmiany w gospodarstwie"/>
+        </Grid>
+    </Grid>
+</UserControl>
