@@ -2,12 +2,14 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
+using System.Windows;
 using System.Windows.Input;
+using HomeBudget.Services;
 using Microsoft.Win32;
 
 namespace HomeBudget.Models
@@ -32,44 +34,178 @@ namespace HomeBudget.Models
         }
     }
 
+    public sealed class MonthOption
+    {
+        public int Number { get; init; }
+        public string Name { get; init; } = string.Empty;
+    }
+
     public class DashboardViewModel : INotifyPropertyChanged
     {
         private static readonly CultureInfo PlCulture = new("pl-PL");
-        private static readonly string[] CardColors = { "#D8CEF0", "#8FD3C7", "#F49AB8", "#FDE68A", "#BFDBFE" };
 
+        private readonly IBudgetApi _api;
         private readonly Action _navigateLogout;
         private readonly HashSet<string> _dismissedReminders = new();
         private DateTime _selectedMonth;
 
+        public IBudgetApi Api => _api;
         public Gospodarstwo LoggedInWorkspace { get; }
+        public ObservableCollection<ProfilDomownika> Members => LoggedInWorkspace.Profile;
 
         public ObservableCollection<KategoriaBudzetu> Categories { get; } = new();
         public ObservableCollection<WidokTransakcji> MonthlyTransactions { get; } = new();
-        public ObservableCollection<WidokTransakcji> MonthlyIncomes { get; } = new();
+        public ObservableCollection<WidokTransakcji> RecentTransactions { get; } = new();
         public ObservableCollection<WidokTransakcji> RecurringExpenses { get; } = new();
         public ObservableCollection<PodsumowanieKategorii> CategorySummaries { get; } = new();
+        public ObservableCollection<PodsumowanieKategorii> IncomeCategorySummaries { get; } = new();
         public ObservableCollection<KafelekKategorii> CategoryCards { get; } = new();
+        public ObservableCollection<KafelekKategoriiWidok> CategoryTiles { get; } = new();
         public ObservableCollection<PrzypomnienieItem> Reminders { get; } = new();
-
-        public List<OpcjaCyklicznosci> RecurrenceOptions { get; } = new()
+        public ObservableCollection<int> ChartAvailableYears { get; } = new();
+        public IReadOnlyList<MonthOption> ChartMonthOptions { get; } = new List<MonthOption>
         {
-            new OpcjaCyklicznosci { Value = CzestotliwoscCyklicznosci.Codziennie, Label = "Codziennie" },
-            new OpcjaCyklicznosci { Value = CzestotliwoscCyklicznosci.CoTydzien, Label = "Co tydzień" },
-            new OpcjaCyklicznosci { Value = CzestotliwoscCyklicznosci.CoDwaTygodnie, Label = "Co 2 tygodnie" },
-            new OpcjaCyklicznosci { Value = CzestotliwoscCyklicznosci.CoMiesiac, Label = "Co miesiąc" },
-            new OpcjaCyklicznosci { Value = CzestotliwoscCyklicznosci.CoKwartal, Label = "Co kwartał (co 3 mies.)" },
-            new OpcjaCyklicznosci { Value = CzestotliwoscCyklicznosci.CoRok, Label = "Co roku" }
+            new() { Number = 1, Name = "Styczeń" },
+            new() { Number = 2, Name = "Luty" },
+            new() { Number = 3, Name = "Marzec" },
+            new() { Number = 4, Name = "Kwiecień" },
+            new() { Number = 5, Name = "Maj" },
+            new() { Number = 6, Name = "Czerwiec" },
+            new() { Number = 7, Name = "Lipiec" },
+            new() { Number = 8, Name = "Sierpień" },
+            new() { Number = 9, Name = "Wrzesień" },
+            new() { Number = 10, Name = "Październik" },
+            new() { Number = 11, Name = "Listopad" },
+            new() { Number = 12, Name = "Grudzień" }
         };
 
         public ICommand PreviousMonthCommand { get; }
         public ICommand NextMonthCommand { get; }
+        public ICommand PreviousChartPeriodCommand { get; }
+        public ICommand NextChartPeriodCommand { get; }
         public ICommand ExportBackupCommand { get; }
+        public ICommand ImportBackupCommand { get; }
         public ICommand LogoutCommand { get; }
-        public ICommand AddTransactionCommand { get; }
         public ICommand DeleteTransactionCommand { get; }
-        public ICommand SetLimitCommand { get; }
-        public ICommand AddCategoryCommand { get; }
         public ICommand DismissReminderCommand { get; }
+        public ICommand MarkReminderPaidCommand { get; }
+        public ICommand SaveSelectedCategoryLimitCommand { get; }
+        public ICommand ClearSelectedCategoryLimitCommand { get; }
+        public ICommand ChangeDatabasePathCommand { get; }
+        public ICommand ResetDatabasePathCommand { get; }
+        public ICommand OpenDatabaseFolderCommand { get; }
+        public ICommand ResetDismissedRemindersCommand { get; }
+        public ICommand ResetAlertColorsCommand { get; }
+
+        public event EventHandler? SettingsReloaded;
+
+        // Ustawienia bazy danych i powiadomień (delegowane do IBudgetApi)
+        public string DatabasePath => _api.DatabasePath;
+        public string CurrentHouseholdFilePath => _api.GetHouseholdFilePath(LoggedInWorkspace);
+
+        public int BudgetWarningThresholdPercent
+        {
+            get => LoggedInWorkspace.Ustawienia.ProgOstrzezeniaBudzetuProcent;
+            set
+            {
+                int clamped = Math.Clamp(value, 10, 100);
+                if (LoggedInWorkspace.Ustawienia.ProgOstrzezeniaBudzetuProcent == clamped) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.ProgOstrzezeniaBudzetuProcent = clamped);
+                OnPropertyChanged();
+                UpdateReminders();
+                StatusMessage = $"Ustawiono próg ostrzeżenia budżetu ogólnego na {clamped}%.";
+            }
+        }
+
+        public int CategoryWarningThresholdPercent
+        {
+            get => LoggedInWorkspace.Ustawienia.ProgOstrzezeniaKategoriiProcent;
+            set
+            {
+                int clamped = Math.Clamp(value, 10, 100);
+                if (LoggedInWorkspace.Ustawienia.ProgOstrzezeniaKategoriiProcent == clamped) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.ProgOstrzezeniaKategoriiProcent = clamped);
+                OnPropertyChanged();
+                UpdateReminders();
+                StatusMessage = $"Ustawiono próg ostrzeżenia limitów kategorii na {clamped}%.";
+            }
+        }
+
+        public int ReminderDaysAhead
+        {
+            get => LoggedInWorkspace.Ustawienia.DniPrzedTerminem;
+            set
+            {
+                int clamped = Math.Clamp(value, 0, 30);
+                if (LoggedInWorkspace.Ustawienia.DniPrzedTerminem == clamped) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.DniPrzedTerminem = clamped);
+                OnPropertyChanged();
+                UpdateReminders();
+                StatusMessage = $"Przypomnienia o opłatach cyklicznych będą pojawiać się {clamped} dni przed terminem.";
+            }
+        }
+
+        public bool IsEveryStartupMode
+        {
+            get => LoggedInWorkspace.Ustawienia.Tryb == TrybPowiadomien.PrzyKazdymUruchomieniu;
+            set
+            {
+                if (!value) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.Tryb = TrybPowiadomien.PrzyKazdymUruchomieniu);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsOncePerDueDateMode));
+                UpdateReminders();
+                StatusMessage = "Tryb powiadomień: przy każdym uruchomieniu programu.";
+            }
+        }
+
+        public bool IsOncePerDueDateMode
+        {
+            get => LoggedInWorkspace.Ustawienia.Tryb == TrybPowiadomien.RazDlaTerminu;
+            set
+            {
+                if (!value) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.Tryb = TrybPowiadomien.RazDlaTerminu);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsEveryStartupMode));
+                UpdateReminders();
+                StatusMessage = "Tryb powiadomień: raz dla danego terminu (zamknięcie ✕ zapamiętuje decyzję).";
+            }
+        }
+
+        public string CriticalAccentHex
+        {
+            get => LoggedInWorkspace.Ustawienia.KolorAlertuKrytycznego;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.KolorAlertuKrytycznego = value);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CriticalBgHex));
+                OnPropertyChanged(nameof(CriticalTextHex));
+                UpdateReminders();
+            }
+        }
+
+        public string CriticalBgHex => _api.GetAlertPalette(CriticalAccentHex, isCritical: true).BackgroundHex;
+        public string CriticalTextHex => _api.GetAlertPalette(CriticalAccentHex, isCritical: true).TextHex;
+
+        public string WarningAccentHex
+        {
+            get => LoggedInWorkspace.Ustawienia.KolorOstrzezenia;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                _api.UpdateNotificationSettings(LoggedInWorkspace, u => u.KolorOstrzezenia = value);
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(WarningBgHex));
+                OnPropertyChanged(nameof(WarningTextHex));
+                UpdateReminders();
+            }
+        }
+
+        public string WarningBgHex => _api.GetAlertPalette(WarningAccentHex, isCritical: false).BackgroundHex;
+        public string WarningTextHex => _api.GetAlertPalette(WarningAccentHex, isCritical: false).TextHex;
 
         private string _statusMessage = "Gotowy";
         public string StatusMessage
@@ -77,19 +213,6 @@ namespace HomeBudget.Models
             get => _statusMessage;
             set { _statusMessage = value; OnPropertyChanged(); }
         }
-
-        private string _formErrorMessage = string.Empty;
-        public string FormErrorMessage
-        {
-            get => _formErrorMessage;
-            set
-            {
-                _formErrorMessage = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasFormError));
-            }
-        }
-        public bool HasFormError => !string.IsNullOrWhiteSpace(FormErrorMessage);
 
         // Nagłówek miesiąca i KPI
         public string SelectedMonthTitle => _selectedMonth.ToString("MMMM yyyy", PlCulture);
@@ -118,132 +241,215 @@ namespace HomeBudget.Models
         private double _spentRatio;
         public double SpentRatio { get => _spentRatio; set { _spentRatio = value; OnPropertyChanged(); } }
 
-        public bool HasCategoryCards => CategoryCards.Count > 0;
-
-        // Pola formularzy
-        private WidokTransakcji? _selectedTransaction;
-        public WidokTransakcji? SelectedTransaction { get => _selectedTransaction; set { _selectedTransaction = value; OnPropertyChanged(); } }
-
-        private KategoriaBudzetu? _selectedCategory;
-        public KategoriaBudzetu? SelectedCategory { get => _selectedCategory; set { _selectedCategory = value; OnPropertyChanged(); } }
-
-        private string _newTitle = string.Empty;
-        public string NewTitle
+        // Zakładka „Wykresy” (zakres roczny / miesięczny)
+        private bool _isChartYearlyMode = true;
+        public bool IsChartYearlyMode
         {
-            get => _newTitle;
-            set { _newTitle = value; OnPropertyChanged(); ClearFormError(); }
-        }
-
-        private string _newAmountText = string.Empty;
-        public string NewAmountText
-        {
-            get => _newAmountText;
-            set { _newAmountText = value; OnPropertyChanged(); ClearFormError(); }
-        }
-
-        private DateTime _newDate = DateTime.Today;
-        public DateTime NewDate
-        {
-            get => _newDate;
-            set { _newDate = value; OnPropertyChanged(); ClearFormError(); }
-        }
-
-        private bool _isExpense = true;
-        public bool IsExpense { get => _isExpense; set { _isExpense = value; OnPropertyChanged(); } }
-
-        private bool _isRecurring;
-        public bool IsRecurring { get => _isRecurring; set { _isRecurring = value; OnPropertyChanged(); } }
-
-        private OpcjaCyklicznosci _selectedRecurrenceOption;
-        public OpcjaCyklicznosci SelectedRecurrenceOption
-        {
-            get => _selectedRecurrenceOption;
-            set { _selectedRecurrenceOption = value; OnPropertyChanged(); }
-        }
-
-        private KategoriaBudzetu? _selectedLimitCategory;
-        public KategoriaBudzetu? SelectedLimitCategory
-        {
-            get => _selectedLimitCategory;
+            get => _isChartYearlyMode;
             set
             {
-                _selectedLimitCategory = value;
+                if (_isChartYearlyMode == value) return;
+                _isChartYearlyMode = value;
                 OnPropertyChanged();
-                NewLimitAmountText = value != null && value.MonthlyLimit > 0 ? value.MonthlyLimit.ToString("0.##") : string.Empty;
-                ClearFormError();
+                OnPropertyChanged(nameof(IsChartMonthlyMode));
+                RefreshChartData();
             }
         }
 
-        private string _newLimitAmountText = string.Empty;
-        public string NewLimitAmountText
+        public bool IsChartMonthlyMode
         {
-            get => _newLimitAmountText;
-            set { _newLimitAmountText = value; OnPropertyChanged(); ClearFormError(); }
+            get => !_isChartYearlyMode;
+            set => IsChartYearlyMode = !value;
         }
 
-        private string _newCategoryName = string.Empty;
-        public string NewCategoryName
+        private int _chartSelectedYear;
+        public int ChartSelectedYear
         {
-            get => _newCategoryName;
-            set { _newCategoryName = value; OnPropertyChanged(); ClearFormError(); }
+            get => _chartSelectedYear;
+            set
+            {
+                int clamped = Math.Clamp(value, 2000, 2100);
+                if (_chartSelectedYear == clamped) return;
+                _chartSelectedYear = clamped;
+                EnsureChartYearInOptions(clamped);
+                OnPropertyChanged();
+                RefreshChartData();
+            }
         }
 
-        public DashboardViewModel(Gospodarstwo gospodarstwo, Action navigateLogout)
+        private int _chartSelectedMonth;
+        public int ChartSelectedMonth
         {
+            get => _chartSelectedMonth;
+            set
+            {
+                int clamped = Math.Clamp(value, 1, 12);
+                if (_chartSelectedMonth == clamped) return;
+                _chartSelectedMonth = clamped;
+                OnPropertyChanged();
+                RefreshChartData();
+            }
+        }
+
+        private string _chartPeriodTitle = string.Empty;
+        public string ChartPeriodTitle { get => _chartPeriodTitle; private set { _chartPeriodTitle = value; OnPropertyChanged(); } }
+
+        private string _chartPeriodSubtitle = string.Empty;
+        public string ChartPeriodSubtitle { get => _chartPeriodSubtitle; private set { _chartPeriodSubtitle = value; OnPropertyChanged(); } }
+
+        private string _chartSectionTitle = "PORÓWNANIE PRZYCHODÓW I WYDATKÓW";
+        public string ChartSectionTitle { get => _chartSectionTitle; private set { _chartSectionTitle = value; OnPropertyChanged(); } }
+
+        private string _chartTotalIncomeText = "0,00 zł";
+        public string ChartTotalIncomeText { get => _chartTotalIncomeText; private set { _chartTotalIncomeText = value; OnPropertyChanged(); } }
+
+        private string _chartTotalExpensesText = "0,00 zł";
+        public string ChartTotalExpensesText { get => _chartTotalExpensesText; private set { _chartTotalExpensesText = value; OnPropertyChanged(); } }
+
+        private string _chartBalanceText = "0,00 zł";
+        public string ChartBalanceText { get => _chartBalanceText; private set { _chartBalanceText = value; OnPropertyChanged(); } }
+
+        private string _chartBalanceBrush = "#15803D";
+        public string ChartBalanceBrush { get => _chartBalanceBrush; private set { _chartBalanceBrush = value; OnPropertyChanged(); } }
+
+        private IReadOnlyList<BarChartEntry> _chartEntries = Array.Empty<BarChartEntry>();
+        public IReadOnlyList<BarChartEntry> ChartEntries { get => _chartEntries; private set { _chartEntries = value; OnPropertyChanged(); } }
+
+        private IReadOnlyList<BarChartEntry> _chartSummaryEntries = Array.Empty<BarChartEntry>();
+        public IReadOnlyList<BarChartEntry> ChartSummaryEntries { get => _chartSummaryEntries; private set { _chartSummaryEntries = value; OnPropertyChanged(); } }
+
+        public bool HasCategoryCards => CategoryCards.Count > 0;
+        public bool HasReminders => Reminders.Count > 0;
+
+        private WidokTransakcji? _selectedTransaction;
+        public WidokTransakcji? SelectedTransaction
+        {
+            get => _selectedTransaction;
+            set
+            {
+                _selectedTransaction = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasSelectedTransaction));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        public bool HasSelectedTransaction => SelectedTransaction != null;
+
+        // Wybrana kategoria w zakładce „Kategorie” do edycji limitu bezpośrednio w zakładce
+        private KategoriaBudzetu? _selectedCategoryForLimit;
+        public KategoriaBudzetu? SelectedCategoryForLimit
+        {
+            get => _selectedCategoryForLimit;
+            set
+            {
+                _selectedCategoryForLimit = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasSelectedCategoryForLimit));
+                OnPropertyChanged(nameof(IsSelectedCategoryExpense));
+                OnPropertyChanged(nameof(SelectedCategoryAmountLabel));
+                OnPropertyChanged(nameof(SelectedCategorySpentText));
+                SelectedCategoryLimitInput = value != null && value.MonthlyLimit > 0
+                    ? value.MonthlyLimit.ToString("0.##")
+                    : "0";
+                LimitErrorMessage = string.Empty;
+                UpdateCategoryTileSelectionStates();
+            }
+        }
+
+        public bool HasSelectedCategoryForLimit => SelectedCategoryForLimit != null;
+        public bool IsSelectedCategoryExpense => SelectedCategoryForLimit != null && SelectedCategoryForLimit.Type == TypTransakcji.Wydatek;
+        public string SelectedCategoryAmountLabel => SelectedCategoryForLimit?.Type == TypTransakcji.Przychod
+            ? "Przychód w tym miesiącu: "
+            : "Wydano w tym miesiącu: ";
+
+        private string _selectedCategoryLimitInput = string.Empty;
+        public string SelectedCategoryLimitInput
+        {
+            get => _selectedCategoryLimitInput;
+            set
+            {
+                _selectedCategoryLimitInput = value;
+                OnPropertyChanged();
+                if (!string.IsNullOrEmpty(LimitErrorMessage))
+                    LimitErrorMessage = string.Empty;
+            }
+        }
+
+        private string _limitErrorMessage = string.Empty;
+        public string LimitErrorMessage
+        {
+            get => _limitErrorMessage;
+            set
+            {
+                _limitErrorMessage = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasLimitError));
+            }
+        }
+        public bool HasLimitError => !string.IsNullOrWhiteSpace(LimitErrorMessage);
+
+        public string SelectedCategorySpentText
+        {
+            get
+            {
+                if (SelectedCategoryForLimit == null) return "0,00 zł";
+                var expectedType = SelectedCategoryForLimit.Type;
+                decimal sum = MonthlyTransactions
+                    .Where(t => t.Type == expectedType && t.CategoryId == SelectedCategoryForLimit.Id)
+                    .Sum(t => t.Amount);
+                return $"{sum:N2} zł";
+            }
+        }
+
+        public DashboardViewModel(Gospodarstwo gospodarstwo, Action navigateLogout, IBudgetApi? api = null)
+        {
+            _api = api ?? BudgetApiProvider.Current;
             LoggedInWorkspace = gospodarstwo;
             _navigateLogout = navigateLogout;
             _selectedMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-            _selectedRecurrenceOption = RecurrenceOptions.First(o => o.Value == CzestotliwoscCyklicznosci.CoMiesiac);
+            _chartSelectedYear = _selectedMonth.Year;
+            _chartSelectedMonth = _selectedMonth.Month;
 
-            EnsureDefaultCategories();
+            _api.EnsureDefaultCategories(LoggedInWorkspace);
 
             PreviousMonthCommand = new RelayCommand(_ => ChangeMonth(-1));
             NextMonthCommand = new RelayCommand(_ => ChangeMonth(1));
+            PreviousChartPeriodCommand = new RelayCommand(_ => ChangeChartPeriod(-1));
+            NextChartPeriodCommand = new RelayCommand(_ => ChangeChartPeriod(1));
             ExportBackupCommand = new RelayCommand(_ => ExportJson());
+            ImportBackupCommand = new RelayCommand(_ => ImportJson());
             LogoutCommand = new RelayCommand(_ => _navigateLogout());
-            AddTransactionCommand = new RelayCommand(_ => AddTransaction());
             DeleteTransactionCommand = new RelayCommand(_ => DeleteSelectedTransaction(), _ => SelectedTransaction != null);
-            SetLimitCommand = new RelayCommand(_ => SetCategoryLimit());
-            AddCategoryCommand = new RelayCommand(_ => AddCategory());
+            SaveSelectedCategoryLimitCommand = new RelayCommand(_ => SaveSelectedCategoryLimit(), _ => SelectedCategoryForLimit != null);
+            ClearSelectedCategoryLimitCommand = new RelayCommand(_ => ClearSelectedCategoryLimit(), _ => SelectedCategoryForLimit != null);
+            ChangeDatabasePathCommand = new RelayCommand(_ => ChangeDatabasePath());
+            ResetDatabasePathCommand = new RelayCommand(_ => ResetDatabasePath());
+            OpenDatabaseFolderCommand = new RelayCommand(_ => OpenDatabaseFolder());
+            ResetDismissedRemindersCommand = new RelayCommand(_ => ResetDismissedReminders());
+            ResetAlertColorsCommand = new RelayCommand(_ => ResetAlertColors());
             DismissReminderCommand = new RelayCommand(param =>
             {
                 if (param is PrzypomnienieItem item)
                 {
                     _dismissedReminders.Add(item.ReminderKey);
+                    _api.DismissReminder(LoggedInWorkspace, item.ReminderKey);
                     Reminders.Remove(item);
+                    OnPropertyChanged(nameof(HasReminders));
+                }
+            });
+            MarkReminderPaidCommand = new RelayCommand(param =>
+            {
+                if (param is PrzypomnienieItem item && item.SourceTransaction != null && !string.IsNullOrEmpty(item.OccurrenceKey))
+                {
+                    _api.SetOccurrencePaid(LoggedInWorkspace, item.SourceTransaction, item.OccurrenceKey, true);
+                    RefreshDashboard();
+                    StatusMessage = $"Oznaczono opłatę cykliczną „{item.SourceTransaction.Title}” jako opłaconą.";
                 }
             });
 
             RefreshDashboard();
-        }
-
-        private void ClearFormError()
-        {
-            if (!string.IsNullOrEmpty(FormErrorMessage))
-                FormErrorMessage = string.Empty;
-        }
-
-        private void EnsureDefaultCategories()
-        {
-            if (LoggedInWorkspace.Kategorie.Count == 0)
-            {
-                LoggedInWorkspace.Kategorie.AddRange(new[]
-                {
-                    new KategoriaBudzetu { Name = "Jedzenie i zakupy", MonthlyLimit = 1500, HeaderColor = "#F49AB8" },
-                    new KategoriaBudzetu { Name = "Rachunki i dom", MonthlyLimit = 2000, HeaderColor = "#8FD3C7" },
-                    new KategoriaBudzetu { Name = "Transport", MonthlyLimit = 500, HeaderColor = "#D8CEF0" },
-                    new KategoriaBudzetu { Name = "Rozrywka", MonthlyLimit = 400, HeaderColor = "#FDE68A" },
-                    new KategoriaBudzetu { Name = "Wynagrodzenie", MonthlyLimit = 0, HeaderColor = "#BFDBFE" }
-                });
-                BazaDanych.Zapisz();
-            }
-
-            Categories.Clear();
-            foreach (var kat in LoggedInWorkspace.Kategorie)
-                Categories.Add(kat);
-
-            SelectedCategory = Categories.FirstOrDefault();
-            SelectedLimitCategory = Categories.FirstOrDefault();
+            SelectedCategoryForLimit = Categories.FirstOrDefault();
         }
 
         private void ChangeMonth(int delta)
@@ -254,321 +460,365 @@ namespace HomeBudget.Models
             RefreshDashboard();
         }
 
-        private IEnumerable<DateTime> GetOccurrencesInMonth(Transakcja t, DateTime monthStart, DateTime monthEnd)
+        private void ChangeChartPeriod(int delta)
         {
-            DateTime start = t.Date.Date;
-
-            if (!t.IsRecurring)
+            if (IsChartYearlyMode)
             {
-                if (start >= monthStart && start <= monthEnd)
-                    yield return start;
-                yield break;
+                ChartSelectedYear += delta;
             }
-
-            if (start > monthEnd)
-                yield break;
-
-            switch (t.RecurrenceInterval)
+            else
             {
-                case CzestotliwoscCyklicznosci.Codziennie:
-                case CzestotliwoscCyklicznosci.CoTydzien:
-                case CzestotliwoscCyklicznosci.CoDwaTygodnie:
-                    {
-                        int stepDays = t.RecurrenceInterval switch
-                        {
-                            CzestotliwoscCyklicznosci.Codziennie => 1,
-                            CzestotliwoscCyklicznosci.CoTydzien => 7,
-                            _ => 14
-                        };
-
-                        DateTime current = start;
-                        if (current < monthStart)
-                        {
-                            int daysDiff = (monthStart - current).Days;
-                            int steps = daysDiff / stepDays;
-                            current = current.AddDays(steps * stepDays);
-                            if (current < monthStart)
-                                current = current.AddDays(stepDays);
-                        }
-
-                        while (current <= monthEnd)
-                        {
-                            yield return current;
-                            current = current.AddDays(stepDays);
-                        }
-                        break;
-                    }
-
-                case CzestotliwoscCyklicznosci.CoMiesiac:
-                case CzestotliwoscCyklicznosci.CoKwartal:
-                case CzestotliwoscCyklicznosci.CoRok:
-                    {
-                        int monthStep = t.RecurrenceInterval switch
-                        {
-                            CzestotliwoscCyklicznosci.CoMiesiac => 1,
-                            CzestotliwoscCyklicznosci.CoKwartal => 3,
-                            _ => 12
-                        };
-
-                        int monthsDiff = (monthStart.Year - start.Year) * 12 + (monthStart.Month - start.Month);
-                        if (monthsDiff >= 0 && monthsDiff % monthStep == 0)
-                        {
-                            int day = Math.Min(start.Day, DateTime.DaysInMonth(monthStart.Year, monthStart.Month));
-                            yield return new DateTime(monthStart.Year, monthStart.Month, day);
-                        }
-                        break;
-                    }
+                var next = new DateTime(_chartSelectedYear, _chartSelectedMonth, 1).AddMonths(delta);
+                _chartSelectedYear = Math.Clamp(next.Year, 2000, 2100);
+                _chartSelectedMonth = next.Month;
+                EnsureChartYearInOptions(_chartSelectedYear);
+                OnPropertyChanged(nameof(ChartSelectedYear));
+                OnPropertyChanged(nameof(ChartSelectedMonth));
+                RefreshChartData();
             }
         }
 
-        private List<WidokTransakcji> GetTransactionsForMonth(DateTime targetMonthFirstDay)
+        private void EnsureChartYearInOptions(int year)
         {
-            var monthEnd = targetMonthFirstDay.AddMonths(1).AddDays(-1);
-            var result = new List<WidokTransakcji>();
+            if (ChartAvailableYears.Contains(year)) return;
 
-            foreach (var t in LoggedInWorkspace.Transakcje)
+            int insertIdx = 0;
+            while (insertIdx < ChartAvailableYears.Count && ChartAvailableYears[insertIdx] < year)
+                insertIdx++;
+            ChartAvailableYears.Insert(insertIdx, year);
+        }
+
+        private void SyncChartAvailableYears()
+        {
+            var years = _api.GetAvailableYears(LoggedInWorkspace).ToList();
+            if (!years.Contains(_chartSelectedYear))
             {
-                foreach (var date in GetOccurrencesInMonth(t, targetMonthFirstDay, monthEnd))
-                {
-                    result.Add(new WidokTransakcji(t, date, OnRecurringPaidChanged));
-                }
+                years.Add(_chartSelectedYear);
+                years.Sort();
             }
 
-            return result.OrderByDescending(x => x.Date).ToList();
+            if (ChartAvailableYears.Count != years.Count || !ChartAvailableYears.SequenceEqual(years))
+            {
+                ChartAvailableYears.Clear();
+                foreach (int y in years)
+                    ChartAvailableYears.Add(y);
+                OnPropertyChanged(nameof(ChartSelectedYear));
+            }
+        }
+
+        public void RefreshChartData()
+        {
+            SyncChartAvailableYears();
+
+            ChartComparisonSnapshot snapshot = IsChartYearlyMode
+                ? _api.GetYearlyIncomeExpenseChart(LoggedInWorkspace, _chartSelectedYear)
+                : _api.GetMonthlyIncomeExpenseChart(LoggedInWorkspace, new DateTime(_chartSelectedYear, _chartSelectedMonth, 1));
+
+            ChartPeriodTitle = snapshot.PeriodTitle;
+            ChartPeriodSubtitle = snapshot.PeriodSubtitle;
+            ChartSectionTitle = IsChartYearlyMode
+                ? $"PRZYCHODY VS. WYDATKI — MIESIĄC PO MIESIĄCU ({_chartSelectedYear})"
+                : $"PRZYCHODY VS. WYDATKI — DZIEŃ PO DNIU ({snapshot.PeriodTitle.ToUpper(PlCulture)})";
+
+            ChartTotalIncomeText = $"{snapshot.TotalIncome:N2} zł";
+            ChartTotalExpensesText = $"{snapshot.TotalExpenses:N2} zł";
+            ChartBalanceText = snapshot.Balance >= 0
+                ? $"+{snapshot.Balance:N2} zł"
+                : $"{snapshot.Balance:N2} zł";
+            ChartBalanceBrush = snapshot.Balance >= 0 ? "#15803D" : "#DC2626";
+
+            ChartEntries = snapshot.Entries;
+            ChartSummaryEntries = new List<BarChartEntry>
+            {
+                new BarChartEntry
+                {
+                    Label = snapshot.PeriodTitle,
+                    TooltipTitle = $"Podsumowanie — {snapshot.PeriodTitle}",
+                    Income = snapshot.TotalIncome,
+                    Expenses = snapshot.TotalExpenses
+                }
+            };
         }
 
         private void OnRecurringPaidChanged()
         {
-            BazaDanych.Zapisz();
             UpdateReminders();
             StatusMessage = "Zaktualizowano status opłaty stałej.";
         }
 
+        public void MoveCategoryCard(Guid sourceCategoryId, Guid targetCategoryId)
+        {
+            var moved = _api.ReorderCategoryCard(LoggedInWorkspace, sourceCategoryId, targetCategoryId);
+            if (moved == null) return;
+
+            RefreshDashboard();
+            StatusMessage = $"Przeniesiono kafelek kategorii „{moved.Name}” na nową pozycję (kolejność w tabeli limitów pozostała bez zmian).";
+        }
+
+        public void SaveCategoryVisibilityChanges()
+        {
+            _api.SaveCategoriesVisibility(LoggedInWorkspace);
+            RefreshDashboard();
+            StatusMessage = "Zaktualizowano widoczność kategorii na Panelu podglądu.";
+        }
+
+        private void UpdateCategoryTileSelectionStates()
+        {
+            Guid? selectedId = SelectedCategoryForLimit?.Id;
+            foreach (var tile in CategoryTiles)
+            {
+                tile.IsSelected = selectedId.HasValue && tile.Category.Id == selectedId.Value;
+            }
+        }
+
+        private void SaveSelectedCategoryLimit()
+        {
+            LimitErrorMessage = string.Empty;
+            if (SelectedCategoryForLimit == null) return;
+
+            string raw = (SelectedCategoryLimitInput ?? string.Empty).Trim().Replace(" ", "");
+            if (string.IsNullOrEmpty(raw) ||
+                !decimal.TryParse(raw.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal limit) ||
+                limit < 0)
+            {
+                LimitErrorMessage = "Wprowadź poprawną kwotę limitu (0 lub wartość dodatnią, np. 1200).";
+                return;
+            }
+
+            _api.SetCategoryLimit(LoggedInWorkspace, SelectedCategoryForLimit, limit);
+            RefreshDashboard();
+            StatusMessage = limit > 0
+                ? $"Zapisano limit {limit:N2} zł dla kategorii {SelectedCategoryForLimit.DisplayName}."
+                : $"Usunięto limit dla kategorii {SelectedCategoryForLimit.DisplayName}.";
+        }
+
+        private void ClearSelectedCategoryLimit()
+        {
+            if (SelectedCategoryForLimit == null) return;
+            _api.SetCategoryLimit(LoggedInWorkspace, SelectedCategoryForLimit, 0);
+            SelectedCategoryLimitInput = "0";
+            LimitErrorMessage = string.Empty;
+            RefreshDashboard();
+            StatusMessage = $"Wyzerowano limit dla kategorii {SelectedCategoryForLimit.DisplayName}.";
+        }
+
         public void RefreshDashboard()
         {
-            var monthTransactions = GetTransactionsForMonth(_selectedMonth);
+            Categories.Clear();
+            foreach (var kat in _api.GetCategories(LoggedInWorkspace))
+                Categories.Add(kat);
+
+            var snapshot = _api.GetMonthlyBudget(LoggedInWorkspace, _selectedMonth, OnRecurringPaidChanged);
 
             MonthlyTransactions.Clear();
-            MonthlyIncomes.Clear();
-            RecurringExpenses.Clear();
-
-            foreach (var t in monthTransactions)
-            {
+            SelectedTransaction = null;
+            foreach (var t in snapshot.MonthlyTransactions)
                 MonthlyTransactions.Add(t);
 
-                if (t.Type == TypTransakcji.Przychod)
-                    MonthlyIncomes.Add(t);
+            RecentTransactions.Clear();
+            foreach (var t in snapshot.RecentTransactions)
+                RecentTransactions.Add(t);
 
-                if (t.Type == TypTransakcji.Wydatek && t.IsRecurring)
-                    RecurringExpenses.Add(t);
-            }
+            RecurringExpenses.Clear();
+            foreach (var t in snapshot.RecurringExpenses)
+                RecurringExpenses.Add(t);
 
-            decimal totalIncome = monthTransactions.Where(t => t.Type == TypTransakcji.Przychod).Sum(t => t.Amount);
-            decimal totalExpenses = monthTransactions.Where(t => t.Type == TypTransakcji.Wydatek).Sum(t => t.Amount);
-            decimal remaining = totalIncome - totalExpenses;
-            decimal recurringTotal = RecurringExpenses.Sum(t => t.Amount);
-
-            TotalIncomeText = $"{totalIncome:N2} zł";
-            TotalExpensesText = $"{totalExpenses:N2} zł";
-            RemainingBudgetText = $"{remaining:N2} zł";
-            RecurringTotalText = $"{recurringTotal:N2} zł";
-            SpentRatio = totalIncome > 0 ? (double)(totalExpenses / totalIncome) : (totalExpenses > 0 ? 1.0 : 0.0);
+            TotalIncomeText = $"{snapshot.TotalIncome:N2} zł";
+            TotalExpensesText = $"{snapshot.TotalExpenses:N2} zł";
+            RemainingBudgetText = $"{snapshot.RemainingBudget:N2} zł";
+            RecurringTotalText = $"{snapshot.RecurringTotal:N2} zł";
+            SpentRatio = snapshot.SpentRatio;
 
             CategorySummaries.Clear();
-            foreach (var cat in Categories.Where(c => c.IsVisibleInSummary))
-            {
-                decimal spent = monthTransactions
-                    .Where(t => t.Type == TypTransakcji.Wydatek && t.CategoryId == cat.Id)
-                    .Sum(t => t.Amount);
+            foreach (var s in snapshot.CategorySummaries)
+                CategorySummaries.Add(s);
 
-                if (spent == 0 && cat.MonthlyLimit == 0) continue;
-
-                double share = totalExpenses > 0 ? (double)(spent / totalExpenses) * 100.0 : 0.0;
-                CategorySummaries.Add(new PodsumowanieKategorii
-                {
-                    CategoryName = cat.Name,
-                    PlannedLimit = cat.MonthlyLimit,
-                    ActualSpent = spent,
-                    SharePercent = share
-                });
-            }
+            IncomeCategorySummaries.Clear();
+            foreach (var s in snapshot.IncomeCategorySummaries)
+                IncomeCategorySummaries.Add(s);
 
             CategoryCards.Clear();
-            foreach (var cat in Categories.Where(c => c.ShowAsSeparateCard))
-            {
-                var catTx = monthTransactions.Where(t => t.CategoryId == cat.Id).ToList();
-                decimal sum = catTx.Sum(t => t.Amount);
-
-                CategoryCards.Add(new KafelekKategorii
-                {
-                    HeaderTitle = cat.Name.ToUpper(PlCulture),
-                    HeaderColor = cat.HeaderColor,
-                    TotalAmountText = $"{sum:N2} zł",
-                    Transactions = new ObservableCollection<WidokTransakcji>(catTx)
-                });
-            }
+            foreach (var c in snapshot.CategoryCards)
+                CategoryCards.Add(c);
             OnPropertyChanged(nameof(HasCategoryCards));
 
+            Guid? selectedCatId = SelectedCategoryForLimit?.Id;
+            CategoryTiles.Clear();
+            foreach (var tile in snapshot.CategoryTiles)
+            {
+                tile.IsSelected = selectedCatId.HasValue && tile.Category.Id == selectedCatId.Value;
+                CategoryTiles.Add(tile);
+            }
+
+            if (SelectedCategoryForLimit != null && !Categories.Contains(SelectedCategoryForLimit))
+            {
+                SelectedCategoryForLimit = Categories.FirstOrDefault();
+            }
+            else
+            {
+                OnPropertyChanged(nameof(IsSelectedCategoryExpense));
+                OnPropertyChanged(nameof(SelectedCategoryAmountLabel));
+                OnPropertyChanged(nameof(SelectedCategorySpentText));
+            }
+
             UpdateReminders();
+            RefreshChartData();
         }
 
         private void UpdateReminders()
         {
             Reminders.Clear();
+            var items = _api.GetReminders(LoggedInWorkspace, _selectedMonth, _dismissedReminders, SelectedMonthTitle);
+            foreach (var item in items)
+                Reminders.Add(item);
 
-            var today = DateTime.Today;
-            var horizon = today.AddDays(5);
-
-            var monthsToCheck = new[]
-            {
-                new DateTime(today.Year, today.Month, 1),
-                new DateTime(horizon.Year, horizon.Month, 1)
-            }.Distinct();
-
-            var upcoming = monthsToCheck
-                .SelectMany(GetTransactionsForMonth)
-                .Where(t => t.Type == TypTransakcji.Wydatek
-                            && t.IsRecurring
-                            && !t.IsPaid
-                            && t.Date.Date >= today
-                            && t.Date.Date <= horizon)
-                .OrderBy(t => t.Date)
-                .ToList();
-
-            foreach (var item in upcoming)
-            {
-                string key = $"{item.Id}_{item.Date:yyyy-MM-dd}";
-                if (_dismissedReminders.Contains(key)) continue;
-
-                string whenText = item.Date.Date == today
-                    ? "dzisiaj"
-                    : $"dnia {item.Date:dd.MM.yyyy}";
-
-                Reminders.Add(new PrzypomnienieItem
-                {
-                    ReminderKey = key,
-                    Message = $"Przypomnienie o opłacie cyklicznej: „{item.Title}” — termin płatności {whenText} ({item.Amount:N2} zł)."
-                });
-            }
+            OnPropertyChanged(nameof(HasReminders));
         }
 
-        private void AddTransaction()
+        private void ChangeDatabasePath()
         {
-            FormErrorMessage = string.Empty;
-
-            if (SelectedCategory == null)
+            var dialog = new OpenFolderDialog
             {
-                FormErrorMessage = "Wybierz kategorię z listy przed dodaniem transakcji.";
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(NewTitle))
-            {
-                FormErrorMessage = "Pole „Opis / tytuł” nie może być puste.";
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(NewAmountText) ||
-                !decimal.TryParse(NewAmountText.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal amount) ||
-                amount <= 0)
-            {
-                FormErrorMessage = "Wprowadź poprawną kwotę większą od zera (np. 125,50).";
-                return;
-            }
-
-            var tx = new Transakcja
-            {
-                CategoryId = SelectedCategory.Id,
-                CategoryName = SelectedCategory.Name,
-                Title = NewTitle.Trim(),
-                Amount = amount,
-                Date = NewDate.Date,
-                Type = IsExpense ? TypTransakcji.Wydatek : TypTransakcji.Przychod,
-                IsRecurring = IsRecurring,
-                RecurrenceInterval = SelectedRecurrenceOption?.Value ?? CzestotliwoscCyklicznosci.CoMiesiac
+                Title = "Wybierz folder zapisu plików JSON gospodarstw",
+                InitialDirectory = Directory.Exists(_api.DatabasePath)
+                    ? _api.DatabasePath
+                    : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
             };
 
-            LoggedInWorkspace.Transakcje.Add(tx);
-            BazaDanych.Zapisz();
-
-            NewTitle = string.Empty;
-            NewAmountText = string.Empty;
-            NewDate = DateTime.Today;
-            IsRecurring = false;
-            SelectedRecurrenceOption = RecurrenceOptions.First(o => o.Value == CzestotliwoscCyklicznosci.CoMiesiac);
-
-            RefreshDashboard();
-            StatusMessage = $"Dodano transakcję: {tx.Title} ({tx.Amount:N2} zł) z datą {tx.Date:dd.MM.yyyy}.";
+            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+            {
+                _api.ChangeDatabasePath(dialog.FolderName);
+                OnPropertyChanged(nameof(DatabasePath));
+                OnPropertyChanged(nameof(CurrentHouseholdFilePath));
+                StatusMessage = $"Zmieniono folder zapisu gospodarstw na: {_api.DatabasePath}";
+            }
         }
 
-        private void DeleteSelectedTransaction()
+        private void ResetDatabasePath()
+        {
+            _api.ResetDatabasePath();
+            OnPropertyChanged(nameof(DatabasePath));
+            OnPropertyChanged(nameof(CurrentHouseholdFilePath));
+            StatusMessage = $"Przywrócono domyślny folder zapisu gospodarstw: {_api.DatabasePath}";
+        }
+
+        private void OpenDatabaseFolder()
+        {
+            try
+            {
+                string dir = _api.DatabasePath;
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                    Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
+                }
+            }
+            catch
+            {
+                StatusMessage = "Nie udało się otworzyć folderu z plikami gospodarstw.";
+            }
+        }
+
+        private void ResetDismissedReminders()
+        {
+            _dismissedReminders.Clear();
+            _api.ResetDismissedReminders(LoggedInWorkspace);
+            UpdateReminders();
+            StatusMessage = "Przywrócono wszystkie wcześniej zamknięte powiadomienia.";
+        }
+
+        private void ResetAlertColors()
+        {
+            CriticalAccentHex = "#DC2626";
+            WarningAccentHex = "#F59E0B";
+            StatusMessage = "Przywrócono domyślne kolory powiadomień.";
+        }
+
+        public void DeleteSelectedTransaction()
         {
             if (SelectedTransaction == null) return;
 
             string title = SelectedTransaction.Title;
-            LoggedInWorkspace.Transakcje.Remove(SelectedTransaction.Source);
-            BazaDanych.Zapisz();
+            _api.DeleteTransaction(LoggedInWorkspace, SelectedTransaction.Source);
+            SelectedTransaction = null;
 
             RefreshDashboard();
             StatusMessage = $"Usunięto transakcję: {title}.";
         }
 
-        private void SetCategoryLimit()
+        private void NotifyAllSettingsChanged()
         {
-            FormErrorMessage = string.Empty;
-
-            if (SelectedLimitCategory == null)
-            {
-                FormErrorMessage = "Wybierz kategorię, dla której chcesz ustawić limit.";
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(NewLimitAmountText) ||
-                !decimal.TryParse(NewLimitAmountText.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal limit) ||
-                limit < 0)
-            {
-                FormErrorMessage = "Wprowadź poprawną kwotę limitu (0 lub wartość dodatnią).";
-                return;
-            }
-
-            SelectedLimitCategory.MonthlyLimit = limit;
-            BazaDanych.Zapisz();
-            RefreshDashboard();
-            StatusMessage = $"Ustawiono limit {limit:N2} zł dla kategorii „{SelectedLimitCategory.Name}”.";
+            OnPropertyChanged(nameof(BudgetWarningThresholdPercent));
+            OnPropertyChanged(nameof(CategoryWarningThresholdPercent));
+            OnPropertyChanged(nameof(ReminderDaysAhead));
+            OnPropertyChanged(nameof(IsEveryStartupMode));
+            OnPropertyChanged(nameof(IsOncePerDueDateMode));
+            OnPropertyChanged(nameof(CriticalAccentHex));
+            OnPropertyChanged(nameof(CriticalBgHex));
+            OnPropertyChanged(nameof(CriticalTextHex));
+            OnPropertyChanged(nameof(WarningAccentHex));
+            OnPropertyChanged(nameof(WarningBgHex));
+            OnPropertyChanged(nameof(WarningTextHex));
+            SettingsReloaded?.Invoke(this, EventArgs.Empty);
         }
 
-        private void AddCategory()
+        private void ImportJson()
         {
-            FormErrorMessage = string.Empty;
-
-            string name = NewCategoryName.Trim();
-            if (string.IsNullOrEmpty(name))
+            var dialog = new OpenFileDialog
             {
-                FormErrorMessage = "Wpisz nazwę nowej kategorii.";
-                return;
-            }
-
-            if (Categories.Any(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
-            {
-                FormErrorMessage = $"Kategoria „{name}” już istnieje na liście.";
-                return;
-            }
-
-            var kat = new KategoriaBudzetu
-            {
-                Name = name,
-                HeaderColor = CardColors[Categories.Count % CardColors.Length]
+                Title = "Wybierz plik JSON z danymi do załadowania",
+                Filter = "Plik JSON (*.json)|*.json"
             };
 
-            LoggedInWorkspace.Kategorie.Add(kat);
-            Categories.Add(kat);
-            SelectedCategory = kat;
-            SelectedLimitCategory = kat;
-            NewCategoryName = string.Empty;
+            if (dialog.ShowDialog() != true) return;
 
-            BazaDanych.Zapisz();
-            RefreshDashboard();
-            StatusMessage = $"Utworzono nową kategorię: „{name}”.";
+            var preview = _api.InspectJsonImport(dialog.FileName);
+            if (preview.Kind == ImportFileKind.Invalid)
+            {
+                MessageBox.Show(
+                    preview.ErrorMessage ?? "Nieprawidłowy plik JSON.",
+                    "Import danych",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                return;
+            }
+
+            if (preview.Kind == ImportFileKind.FullDatabase && preview.DatabaseHouseholds != null)
+            {
+                var confirm = MessageBox.Show(
+                    $"Wybrany plik „{preview.FileName}” zawiera pełną bazę danych ({preview.DatabaseHouseholds.Count} gospodarstw).\nCzy zastąpić aktualną bazę i wrócić do listy gospodarstw?",
+                    "Ładowanie bazy danych",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (confirm != MessageBoxResult.Yes) return;
+
+                _api.ApplyFullDatabaseImport(preview.DatabaseHouseholds);
+                _navigateLogout();
+                return;
+            }
+
+            if (preview.Kind == ImportFileKind.SingleHousehold && preview.SingleHousehold != null)
+            {
+                var imported = preview.SingleHousehold;
+                var result = MessageBox.Show(
+                    $"Czy załadować dane z pliku „{preview.FileName}” do gospodarstwa „{LoggedInWorkspace.Nazwa}”?\n\n" +
+                    $"W pliku: {imported.Kategorie.Count} kategorii, {imported.Transakcje.Count} transakcji, {imported.Profile.Count} członków.\n" +
+                    "Obecne dane w tym gospodarstwie zostaną zastąpione.",
+                    "Załaduj dane z pliku",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result != MessageBoxResult.Yes) return;
+
+                _dismissedReminders.Clear();
+                _api.ApplySingleHouseholdImport(LoggedInWorkspace, imported);
+                RefreshDashboard();
+                SelectedCategoryForLimit = Categories.FirstOrDefault();
+                NotifyAllSettingsChanged();
+
+                StatusMessage = $"Załadowano dane z pliku {preview.FileName}.";
+            }
         }
 
         private void ExportJson()
@@ -581,7 +831,7 @@ namespace HomeBudget.Models
 
             if (dialog.ShowDialog() == true)
             {
-                string json = JsonSerializer.Serialize(LoggedInWorkspace, new JsonSerializerOptions { WriteIndented = true });
+                string json = _api.ExportHouseholdToJson(LoggedInWorkspace);
                 File.WriteAllText(dialog.FileName, json);
                 StatusMessage = $"Wyeksportowano dane do pliku {Path.GetFileName(dialog.FileName)}.";
             }

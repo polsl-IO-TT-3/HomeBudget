@@ -1,0 +1,187 @@
+<Page x:Class="HomeBudget.WykresyPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:components="clr-namespace:HomeBudget.Components"
+      Title="Wykresy"
+      Background="White">
+    <Page.Resources>
+        <!-- Nowoczesny przełącznik segmentowy (Cały rok / Wybrany miesiąc) -->
+        <Style x:Key="SegmentToggleRadioStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="SegmentPill"
+                                Background="Transparent"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SegmentPill" Property="Background" Value="#E2E8F0"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SegmentPill" Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="#4C3782"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- WIERSZ 0: PASEK WYBORU ZAKRESU (CAŁY ROK / DANY MIESIĄC) I NAWIGACJA OKRESU -->
+        <Border Grid.Row="0"
+                Background="#F8FAFC"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,10"
+                Margin="0,0,0,14">
+            <DockPanel LastChildFill="False">
+                <!-- Przełącznik trybu zakresu -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Zakres:"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="#64748B"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+
+                    <Border Background="#EDE9FE"
+                            BorderBrush="#D8CEF0"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Cały rok"
+                                         GroupName="ChartScopeGroup"
+                                         IsChecked="{Binding IsChartYearlyMode}"
+                                         Style="{StaticResource SegmentToggleRadioStyle}"/>
+                            <RadioButton Content="Wybrany miesiąc"
+                                         GroupName="ChartScopeGroup"
+                                         IsChecked="{Binding IsChartMonthlyMode}"
+                                         Style="{StaticResource SegmentToggleRadioStyle}"
+                                         Margin="2,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Nawigacja wybranego roku / miesiąca -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ChartPeriodSubtitle}"
+                               FontSize="11.5"
+                               Foreground="#94A3B8"
+                               VerticalAlignment="Center"
+                               Margin="0,0,14,0"/>
+
+                    <Button Command="{Binding PreviousChartPeriodCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Width="34" Height="34" Padding="0" Margin="0,0,8,0"
+                            ToolTip="Poprzedni okres">
+                        <Path Data="M 6,0 L 0,6 L 6,12"
+                              Stroke="#1E293B"
+                              StrokeThickness="2.2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"/>
+                    </Button>
+
+                    <!-- Wybór miesiąca (widoczny w trybie miesięcznym) -->
+                    <ComboBox ItemsSource="{Binding ChartMonthOptions}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Number"
+                              SelectedValue="{Binding ChartSelectedMonth, Mode=TwoWay}"
+                              Visibility="{Binding IsChartMonthlyMode, Converter={StaticResource BoolToVis}}"
+                              FontWeight="SemiBold"
+                              Width="142"
+                              Margin="0,0,8,0"
+                              ToolTip="Wybierz miesiąc"/>
+
+                    <!-- Wybór roku (widoczny w obu trybach) -->
+                    <ComboBox ItemsSource="{Binding ChartAvailableYears}"
+                              SelectedItem="{Binding ChartSelectedYear, Mode=TwoWay}"
+                              FontWeight="SemiBold"
+                              Width="94"
+                              ToolTip="Wybierz rok"/>
+
+                    <Button Command="{Binding NextChartPeriodCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Width="34" Height="34" Padding="0" Margin="8,0,0,0"
+                            ToolTip="Następny okres">
+                        <Path Data="M 0,0 L 6,6 L 0,12"
+                              Stroke="#1E293B"
+                              StrokeThickness="2.2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"/>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- WIERSZ 1: 3 KAFELKI KPI DLA WYBRANEGO OKRESU -->
+        <Grid Grid.Row="1" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <components:KpiCard Grid.Column="0"
+                                Title="PRZYCHODY W OKRESIE"
+                                ValueText="{Binding ChartTotalIncomeText}"
+                                ValueBrush="#1D9A8E"/>
+            <components:KpiCard Grid.Column="2"
+                                Title="WYDATKI W OKRESIE"
+                                ValueText="{Binding ChartTotalExpensesText}"
+                                ValueBrush="#7C5CBF"/>
+            <components:KpiCard Grid.Column="4"
+                                Title="BILANS OKRESU"
+                                ValueText="{Binding ChartBalanceText}"
+                                ValueBrush="{Binding ChartBalanceBrush}"/>
+        </Grid>
+
+        <!-- WIERSZ 2: WYKRES SŁUPKOWY (OŚ CZASU + PORÓWNANIE SUMARYCZNE) -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.8*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="1.15*"/>
+            </Grid.ColumnDefinitions>
+
+            <components:DashboardSectionCard Grid.Column="0"
+                                             Title="{Binding ChartSectionTitle}"
+                                             HeaderBackground="#BBA8EB">
+                <components:BarChartControl ItemsSource="{Binding ChartEntries}"
+                                            ShowLegend="True"
+                                            MinHeight="300"/>
+            </components:DashboardSectionCard>
+
+            <components:DashboardSectionCard Grid.Column="2"
+                                             Title="ŁĄCZNIE W OKRESIE"
+                                             HeaderBackground="#1D9A8E">
+                <components:BarChartControl ItemsSource="{Binding ChartSummaryEntries}"
+                                            IsSingleSummaryMode="True"
+                                            ShowValueLabels="True"
+                                            ShowLegend="False"
+                                            MinHeight="300"/>
+            </components:DashboardSectionCard>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
+using HomeBudget.Services;
 
 namespace HomeBudget.Components
 {
@@ -15,15 +16,18 @@ namespace HomeBudget.Components
         {
             if (DataContext is not Gospodarstwo wybraneGospodarstwo) return;
 
-            var oknoLogowania = new LogowanieWindow(wybraneGospodarstwo)
+            if (wybraneGospodarstwo.CzyChronione)
             {
-                Owner = Window.GetWindow(this)
-            };
+                var oknoLogowania = new LogowanieWindow(wybraneGospodarstwo)
+                {
+                    Owner = Window.GetWindow(this)
+                };
 
-            if (oknoLogowania.ShowDialog() == true)
-            {
-                NavigationService.GetNavigationService(this)?.Navigate(new DashboardPage(wybraneGospodarstwo));
+                if (oknoLogowania.ShowDialog() != true)
+                    return;
             }
+
+            NavigationService.GetNavigationService(this)?.Navigate(new DashboardPage(wybraneGospodarstwo));
         }
 
         private void Edytuj_Click(object sender, RoutedEventArgs e)
@@ -44,8 +48,7 @@ namespace HomeBudget.Components
 
             if (oknoUsuwania.ShowDialog() == true)
             {
-                BazaDanych.Gospodarstwa.Remove(wybraneGospodarstwo);
-                BazaDanych.Zapisz();
+                BudgetApiProvider.Current.DeleteHousehold(wybraneGospodarstwo);
             }
         }
     }

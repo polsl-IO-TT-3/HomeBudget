@@ -1,0 +1,90 @@
+<Window x:Class="HomeBudget.WidocznoscKategoriiWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Wyświetlanie kategorii"
+        SizeToContent="Height" Width="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="White">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Wyświetlanie kategorii na Panelu podglądu"
+                       FontSize="17"
+                       FontWeight="Bold"
+                       Foreground="#1E293B"/>
+            <TextBlock Text="Wybierz, które kategorie mają być widoczne w tabelach podsumowań oraz jako osobne kafelki"
+                       FontSize="12"
+                       Foreground="#64748B"
+                       TextWrapping="Wrap"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12,10"
+                Background="#F8FAFC"
+                MaxHeight="340"
+                Margin="0,0,0,14">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="125"/>
+                        <ColumnDefinition Width="105"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Kategoria" FontSize="12" FontWeight="Bold" Foreground="#475569"/>
+                    <TextBlock Grid.Column="1" Text="Limity i podsum." FontSize="12" FontWeight="Bold" Foreground="#475569" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="Osobny kafelek" FontSize="12" FontWeight="Bold" Foreground="#475569" HorizontalAlignment="Center"/>
+                </Grid>
+
+                <Separator DockPanel.Dock="Top" Margin="0,0,0,8"/>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="CategoriesList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="125"/>
+                                        <ColumnDefinition Width="105"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Icon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              IsChecked="{Binding IsVisibleInSummary, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    <CheckBox Grid.Column="2"
+                                              IsChecked="{Binding ShowAsSeparateCard, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Gotowe"
+                    Width="116"
+                    Height="34"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Click="Gotowe_Click"
+                    Style="{StaticResource PrimaryButtonStyle}"/>
+        </StackPanel>
+    </Grid>
+</Window>
