@@ -29,6 +29,9 @@ public class Gospodarstwo
     public bool PlatnosciTylkoRaz { get; set; }
     public HashSet<string> PokazanePowiadomienia { get; set; } = new();
 
+    public AvatarAppearance Avatar { get; set; } = new();
+    public Dictionary<string, string> IkonyAwatarow { get; set; } = new();
+
     public string Nazwa { get; set; } = string.Empty;
     public string HasloHash { get; set; } = string.Empty;
     public List<KategoriaBudzetu> Kategorie { get; set; } = new();

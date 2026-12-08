@@ -68,14 +68,14 @@ public partial class MainWindow : Window
     internal void Edytuj(Gospodarstwo gospodarstwo) =>
         PokazWidok(new GospodarstwoPage(this, gospodarstwo), "Edycja gospodarstwa");
 
-    internal string ZapiszFormularz(Gospodarstwo? gospodarstwo, string nazwa, string haslo, string noweHaslo)
+    internal string ZapiszFormularz(Gospodarstwo? gospodarstwo, string nazwa, string haslo, string noweHaslo, AvatarAppearance avatar)
     {
         try
         {
             if (gospodarstwo is null)
-                _baza.Utworz(nazwa, noweHaslo);
+                _baza.Utworz(nazwa, noweHaslo, avatar);
             else
-                _baza.Edytuj(gospodarstwo, nazwa, haslo, noweHaslo);
+                _baza.Edytuj(gospodarstwo, nazwa, haslo, noweHaslo, avatar);
         }
         catch (Exception ex)
         {

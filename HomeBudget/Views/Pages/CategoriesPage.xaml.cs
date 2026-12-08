@@ -18,6 +18,9 @@ public partial class CategoriesPage : UserControl
 
     private void AddCategory_Click(object sender, RoutedEventArgs e) => OpenCategory(null);
 
+    private void Visibility_Click(object sender, RoutedEventArgs e) =>
+        new CategoryVisibilityWindow(_controller) { Owner = Window.GetWindow(this) }.ShowDialog();
+
     private void EditCategory_Click(object sender, RoutedEventArgs e)
     {
         if (_controller.SelectedLimitCategory is { } category) OpenCategory(category);

@@ -156,6 +156,30 @@ internal sealed class BudgetTransactions : INotifyPropertyChanged
             FormErrorMessage = string.Empty;
     }
 
+    public string? SaveCategoryVisibility(IEnumerable<(KategoriaBudzetu Category, bool Summary, bool Card)> entries)
+    {
+        var changes = entries.Where(entry => Categories.Contains(entry.Category)).ToList();
+        var previous = changes.Select(entry => (entry.Category, entry.Category.IsVisibleInSummary, entry.Category.ShowAsSeparateCard)).ToList();
+        foreach (var (category, summary, card) in changes)
+        {
+            category.IsVisibleInSummary = summary;
+            category.ShowAsSeparateCard = card;
+        }
+
+        if (TrySave())
+        {
+            _session.Refresh();
+            return null;
+        }
+
+        foreach (var (category, summary, card) in previous)
+        {
+            category.IsVisibleInSummary = summary;
+            category.ShowAsSeparateCard = card;
+        }
+        return FormErrorMessage;
+    }
+
     public void SetCategoryVisibility(KategoriaBudzetu category, bool value, bool separateCard)
     {
         var previous = separateCard ? category.ShowAsSeparateCard : category.IsVisibleInSummary;

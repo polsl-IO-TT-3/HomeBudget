@@ -41,7 +41,15 @@ public class WidokTransakcji : INotifyPropertyChanged
     public TypTransakcji Type => _monthlyDetails?.Type ?? Source.Type;
     public decimal SignedAmount => Type == TypTransakcji.Wydatek ? -Amount : Amount;
     public bool IsRecurring => Source.IsRecurring;
-    public string RecurrenceLabel => IsRecurring ? "Tak" : "Nie";
+    public string RecurrenceLabel => !IsRecurring ? "Nie" : Source.RecurrenceInterval switch
+    {
+        CzestotliwoscCyklicznosci.Codziennie => "Codziennie",
+        CzestotliwoscCyklicznosci.CoTydzien => "Co tydzień",
+        CzestotliwoscCyklicznosci.CoDwaTygodnie => "Co 2 tygodnie",
+        CzestotliwoscCyklicznosci.CoKwartal => "Co kwartał",
+        CzestotliwoscCyklicznosci.CoRok => "Co rok",
+        _ => "Co miesiąc"
+    };
     public string TypeLabel => Type == TypTransakcji.Przychod ? "Przychód" : "Wydatek";
 
     public bool IsPaid

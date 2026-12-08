@@ -48,45 +48,7 @@
                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Button Click="PreviousMonth_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Width="34" Height="34" Padding="0" Margin="0,0,8,0"
-                                ToolTip="Poprzedni miesiąc">
-                            <Path Data="M 6,0 L 0,6 L 6,12"
-                                  Stroke="#1E293B"
-                                  StrokeThickness="2.2"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  StrokeLineJoin="Round"/>
-                        </Button>
-
-                        <TextBlock Text="{Binding SelectedMonthTitle}"
-                                   MinWidth="172"
-                                   TextAlignment="Center"
-                                   FontFamily="Georgia"
-                                   FontSize="22"
-                                   FontStyle="Italic"
-                                   FontWeight="SemiBold"
-                                   Foreground="#1E293B"
-                                   VerticalAlignment="Center"/>
-
-                        <Button Click="NextMonth_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Width="34" Height="34" Padding="0" Margin="8,0,0,0"
-                                ToolTip="Następny miesiąc">
-                            <Path Data="M 0,0 L 6,6 L 0,12"
-                                  Stroke="#1E293B"
-                                  StrokeThickness="2.2"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  StrokeLineJoin="Round"/>
-                        </Button>
-                    </StackPanel>
-                    <TextBlock Text="miesięczny budżet" FontFamily="Georgia" FontStyle="Italic" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                    <TextBlock Text="{Binding PeriodRangeText}" FontSize="11" Foreground="#475569" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                </StackPanel>
+                <components:MonthNavigator x:Name="MonthControls" Margin="0,0,12,0" VerticalAlignment="Center"/>
                 <components:KpiCard Grid.Column="1"  Margin="0,0,6,0" HorizontalContentAlignment="Stretch" Title="AKTUALNY PRZYCHÓD" ValueText="{Binding TotalIncomeText}"/>
                 <components:KpiCard Grid.Column="2"  Margin="6,0" HorizontalContentAlignment="Stretch" Title="AKTUALNE WYDATKI" ValueText="{Binding TotalExpensesText}"/>
                 <components:KpiCard Grid.Column="3"  Margin="6,0,0,0" HorizontalContentAlignment="Stretch" Title="POZOSTAŁO W BUDŻECIE" ValueText="{Binding RemainingBudgetText}" ValueBrush="#15803D"/>

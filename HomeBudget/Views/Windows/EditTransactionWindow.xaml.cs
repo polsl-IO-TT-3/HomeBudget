@@ -19,9 +19,11 @@ public partial class EditTransactionWindow : Window
         _controller = controller;
         _selected = transaction;
 
-        Title = transaction is null ? "Nowa transakcja" : "Edycja transakcji";
-        Heading.Text = transaction is null ? "Dodaj nową transakcję" : Title;
-        SaveButton.Content = transaction is null ? "Dodaj transakcję" : "Zapisz";
+        string addLabel = income ? "Dodaj przychód" : "Dodaj wydatek";
+        Title = transaction is null ? addLabel : "Edycja transakcji";
+        TypeSelector.Visibility = transaction is null ? Visibility.Collapsed : Visibility.Visible;
+        Heading.Text = Title;
+        SaveButton.Content = transaction is null ? addLabel : "Zapisz";
         PersonInput.Items.Add("Wspólnie (całe gospodarstwo)");
         foreach (var name in controller.People) PersonInput.Items.Add(name);
         var person = transaction?.Person;

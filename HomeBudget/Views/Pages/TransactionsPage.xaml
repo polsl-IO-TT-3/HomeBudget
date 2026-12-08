@@ -3,57 +3,81 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="clr-namespace:HomeBudget.Components">
     <DockPanel Margin="16">
-        <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,14">
-            <Button Click="AddTransaction_Click" Style="{StaticResource TileButton}" Margin="0,0,6,0"
-                    AutomationProperties.Name="Dodaj transakcję">
-                <DockPanel>
-                    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#EDE9FE" CornerRadius="12" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Dodaj transakcję" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                        <TextBlock Text="Wydatek lub przychód" Foreground="#526079" FontSize="11"/>
-                    </StackPanel>
-                </DockPanel>
-            </Button>
-            <Button Click="EditTransaction_Click" IsEnabled="{Binding HasSelectedTransaction}"
-                    Style="{StaticResource TileButton}" Margin="6,0" AutomationProperties.Name="Edytuj transakcję">
-                <DockPanel>
-                    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#E0F2FE" CornerRadius="12" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock Text="Edytuj transakcję" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                </DockPanel>
-            </Button>
-            <Button Click="DeleteTransaction_Click" IsEnabled="{Binding HasSelectedTransaction}"
-                    Style="{StaticResource TileButton}" Margin="6,0,0,0" AutomationProperties.Name="Usuń zaznaczoną transakcję">
-                <DockPanel>
-                    <Border DockPanel.Dock="Left" Width="38" Height="38" Background="#FCE8EC" CornerRadius="12" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="#AD2E40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock Text="Usuń zaznaczoną transakcję" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                </DockPanel>
-            </Button>
-        </UniformGrid>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <components:MonthNavigator x:Name="MonthControls" Margin="0,0,12,0" VerticalAlignment="Center"/>
+            <UniformGrid Grid.Column="1" Rows="1">
+                <Button Click="AddExpense_Click" Style="{StaticResource TileButton}" Margin="0,0,6,0"
+                        AutomationProperties.Name="Dodaj wydatek">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="38" Height="38" VerticalAlignment="Center" Background="#EDE9FE" CornerRadius="12" Margin="0,0,8,0">
+                            <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Dodaj wydatek" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="Jednorazowy lub cykliczny" Foreground="#526079" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Click="AddIncome_Click" Style="{StaticResource TileButton}" Margin="6,0"
+                        AutomationProperties.Name="Dodaj przychód">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="38" Height="38" VerticalAlignment="Center" Background="#CCFBF1" CornerRadius="12" Margin="0,0,8,0">
+                            <TextBlock Text="&#xE8D4;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Dodaj przychód" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="Jednorazowy lub cykliczny" Foreground="#526079" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Click="EditTransaction_Click" IsEnabled="{Binding HasSelectedTransaction}"
+                        Style="{StaticResource TileButton}" Margin="6,0,0,0" AutomationProperties.Name="Edytuj zaznaczoną">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="38" Height="38" VerticalAlignment="Center" Background="#E0F2FE" CornerRadius="12" Margin="0,0,8,0">
+                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Edytuj zaznaczoną" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="Zmień dane wpisu" Foreground="#526079" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+            </UniformGrid>
+        </Grid>
         <components:DashboardSectionCard
                                          Title="TRANSAKCJE W WYBRANYM MIESIĄCU"
                                          HeaderBackground="#BBA8EB">
-            <DataGrid ItemsSource="{Binding MonthlyTransactions}" SelectedItem="{Binding SelectedTransaction}"
+            <DockPanel>
+                <Border DockPanel.Dock="Bottom" Background="#F8F6FD" BorderBrush="#E6E0F1" BorderThickness="0,1,0,0" Padding="10,6">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Usuń zaznaczoną" Click="DeleteTransaction_Click"
+                                IsEnabled="{Binding HasSelectedTransaction}" Style="{StaticResource DangerButtonStyle}" Height="30"/>
+                        <TextBlock Text="Kliknij dwukrotnie wiersz, aby edytować transakcję." VerticalAlignment="Center"
+                                   Foreground="#526079" FontSize="11" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                    </DockPanel>
+                </Border>
+                <DataGrid ItemsSource="{Binding MonthlyTransactions}" SelectedItem="{Binding SelectedTransaction}"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                           CanUserAddRows="False" CanUserDeleteRows="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
                           Background="White">
+                    <DataGrid.RowStyle><Style TargetType="DataGridRow">
+                        <EventSetter Event="MouseDoubleClick" Handler="TransactionRow_DoubleClick"/>
+                    </Style></DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="Auto" MinWidth="96" ElementStyle="{StaticResource TableText}"/>
                         <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryName}" Width="*" MinWidth="76" ElementStyle="{StaticResource TableDescription}"/>
                         <DataGridTextColumn Header="OPIS / TYTUŁ" Binding="{Binding Title}" Width="1.3*" MinWidth="75" ElementStyle="{StaticResource TableDescription}"/>
                         <DataGridTextColumn Header="OD KOGO" Binding="{Binding PersonLabel}" Width="*" MinWidth="72" ElementStyle="{StaticResource TableDescription}"/>
-                        <DataGridTextColumn Header="TYP" Binding="{Binding TypeLabel}" Width="Auto" ElementStyle="{StaticResource TableText}"/>
                         <DataGridTextColumn Header="CYKLICZNA" Binding="{Binding RecurrenceLabel}"
-                                            SortMemberPath="IsRecurring" Width="Auto" ElementStyle="{StaticResource TableText}"/>
+                                            SortMemberPath="RecurrenceLabel" Width="Auto" ElementStyle="{StaticResource TableText}"/>                        <DataGridTextColumn Header="TYP" Binding="{Binding TypeLabel}" Width="Auto" ElementStyle="{StaticResource TableText}"/>
                         <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="Auto" MinWidth="110" ElementStyle="{StaticResource TableText}"/>
                     </DataGrid.Columns>
                 </DataGrid>
+            </DockPanel>
         </components:DashboardSectionCard>
     </DockPanel>
 </UserControl>

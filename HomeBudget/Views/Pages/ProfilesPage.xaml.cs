@@ -23,7 +23,8 @@ public partial class ProfilesPage : UserControl
         foreach (var name in session.Workspace.Domownicy)
         {
             var fallback = Colors[_profiles.Count % Colors.Length];
-            _profiles.Add(new ProfileAvatar(name, session.Workspace.KoloryAwatarow.GetValueOrDefault(name, fallback)));
+            _profiles.Add(new ProfileAvatar(name, session.Workspace.KoloryAwatarow.GetValueOrDefault(name, fallback),
+                session.Workspace.IkonyAwatarow.GetValueOrDefault(name, "")));
         }
 
         ProfileList.ItemsSource = new CompositeCollection
@@ -55,9 +56,8 @@ public partial class ProfilesPage : UserControl
     }
 }
 
-internal sealed record ProfileAvatar(string Name, string Color)
+internal sealed record ProfileAvatar(string Name, string Color, string Icon = "")
 {
     public Brush Ink => ColorPickerWindow.Contrast(Color);
-    public string Initials => string.Concat(Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-        .Take(2).Select(word => StringInfo.GetNextTextElement(word).ToUpperInvariant()));
+    public string Initials => string.IsNullOrEmpty(Icon) ? AvatarEditor.Initials(Name) : Icon;
 }

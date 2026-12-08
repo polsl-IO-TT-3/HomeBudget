@@ -31,16 +31,33 @@
             <ColumnDefinition Width="12"/>
             <ColumnDefinition Width="2*"/>
         </Grid.ColumnDefinitions>
-        <components:DashboardSectionCard Title="KATEGORIE BUDŻETOWE" HeaderBackground="#F39BBB" HeaderForeground="#442338">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <UniformGrid Grid.ColumnSpan="3" Rows="1" Margin="0,0,0,12">
+            <Button Click="AddCategory_Click" Style="{StaticResource TileButton}" Background="#FCF0F6" BorderBrush="#EBC6D8" Margin="0,0,6,0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="34" Height="34" Background="#F8D1E2" CornerRadius="10" Margin="0,0,9,0">
+                        <TextBlock Text="＋" FontSize="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Załóż nową kategorię" FontWeight="SemiBold"/>
+                        <TextBlock Text="Nazwa, ikona, kolor i limit" Foreground="#526079" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+            </Button>
+            <Button Click="Visibility_Click" Style="{StaticResource TileButton}" Background="#F1ECFC" BorderBrush="#D5C9ED" Margin="6,0,0,0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="34" Height="34" Background="#DED2F7" CornerRadius="10" Margin="0,0,9,0">
+                        <TextBlock Text="&#xE890;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Widoczność kategorii" FontWeight="SemiBold"/>
+                        <TextBlock Text="Zarządzaj zbiorczo widocznością na podglądzie" Foreground="#526079" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+            </Button>
+        </UniformGrid>
+        <components:DashboardSectionCard Grid.Row="1" Title="KATEGORIE BUDŻETOWE" HeaderBackground="#F39BBB" HeaderForeground="#442338">
             <DockPanel Margin="10">
-                <Button DockPanel.Dock="Top" Click="AddCategory_Click" Style="{StaticResource TileButton}" Margin="4,0,4,6">
-                    <DockPanel>
-                        <Border DockPanel.Dock="Left" Width="36" Height="36" Background="#FCE7F3" CornerRadius="11" Margin="0,0,10,0">
-                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock Text="Nowa kategoria" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/>
-                    </DockPanel>
-                </Button>
                 <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedLimitCategory, Mode=TwoWay}"
                          BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          ItemContainerStyle="{StaticResource CategoryTile}" AutomationProperties.Name="Kategorie budżetowe">
@@ -62,7 +79,7 @@
                 </ListBox>
             </DockPanel>
         </components:DashboardSectionCard>
-        <components:DashboardSectionCard Grid.Column="2" Title="USTAWIENIA WYBRANEJ KATEGORII"
+        <components:DashboardSectionCard Grid.Row="1" Grid.Column="2" Title="USTAWIENIA WYBRANEJ KATEGORII"
                                          HeaderBackground="#8FD3C7" HeaderForeground="#203831">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="14">

@@ -62,13 +62,13 @@ internal sealed class BazaDanych
 
     public List<Gospodarstwo> Wczytaj() => ZBlokada(WczytajPlik);
 
-    public void Utworz(string nazwa, string haslo)
+    public void Utworz(string nazwa, string haslo, AvatarAppearance? avatar = null)
     {
         nazwa = SprawdzNazwe(nazwa);
         if (string.IsNullOrEmpty(haslo))
             throw new ArgumentException("Hasło nie może być puste.");
 
-        var gospodarstwo = new Gospodarstwo { Nazwa = nazwa };
+        var gospodarstwo = new Gospodarstwo { Nazwa = nazwa, Avatar = avatar ?? new() };
         gospodarstwo.UstawHaslo(haslo);
         ZmienPlik(gospodarstwa =>
         {
@@ -77,7 +77,7 @@ internal sealed class BazaDanych
         });
     }
 
-    public void Edytuj(Gospodarstwo gospodarstwo, string nazwa, string haslo, string noweHaslo)
+    public void Edytuj(Gospodarstwo gospodarstwo, string nazwa, string haslo, string noweHaslo, AvatarAppearance? avatar = null)
     {
         nazwa = SprawdzNazwe(nazwa);
         if (!gospodarstwo.SprawdzHaslo(haslo))
@@ -85,9 +85,11 @@ internal sealed class BazaDanych
 
         var staraNazwa = gospodarstwo.Nazwa;
         var staryHash = gospodarstwo.HasloHash;
+        var staryAvatar = gospodarstwo.Avatar;
         try
         {
             gospodarstwo.Nazwa = nazwa;
+            if (avatar is not null) gospodarstwo.Avatar = avatar;
             if (!string.IsNullOrEmpty(noweHaslo))
                 gospodarstwo.UstawHaslo(noweHaslo);
 
@@ -103,6 +105,7 @@ internal sealed class BazaDanych
         {
             gospodarstwo.Nazwa = staraNazwa;
             gospodarstwo.HasloHash = staryHash;
+            gospodarstwo.Avatar = staryAvatar;
             throw;
         }
     }

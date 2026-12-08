@@ -1,6 +1,5 @@
 using System.Windows;
-using System.Windows.Media;
-using HomeBudget.Components;
+using HomeBudget.Models;
 using HomeBudget.Services;
 
 namespace HomeBudget;
@@ -8,7 +7,6 @@ namespace HomeBudget;
 public partial class AddProfileWindow : Window
 {
     private readonly DashboardSession _session;
-    private string _color;
     private readonly ProfileAvatar? _original;
 
     internal bool ProfileRemoved { get; private set; }
@@ -17,9 +15,8 @@ public partial class AddProfileWindow : Window
     internal AddProfileWindow(DashboardSession session, string color)
     {
         _session = session;
-        _color = color;
         InitializeComponent();
-        SetColor(color);
+        AvatarPicker.Configure(new AvatarAppearance(color), allowPhoto: false);
     }
 
     internal AddProfileWindow(DashboardSession session, ProfileAvatar profile) : this(session, profile.Color)
@@ -28,33 +25,12 @@ public partial class AddProfileWindow : Window
         Title = Heading.Text = "Edytuj profil";
         SaveButton.Content = "Zapisz zmiany";
         RemoveButton.Visibility = Visibility.Visible;
+        AvatarPicker.Configure(new AvatarAppearance(profile.Color, profile.Icon), allowPhoto: false);
         NameInput.Text = profile.Name;
         NameInput.SelectAll();
     }
 
-    private void PreviewChanged(object sender, RoutedEventArgs e)
-    {
-        if (Preview is not null)
-        {
-            string name = NameInput.Text.Trim();
-            Preview.Content = new ProfileAvatar(name.Length == 0 ? "+" : name, _color);
-        }
-    }
-
-    private void SetColor(string color)
-    {
-        _color = color;
-        AvatarSample.Fill = (Brush)new BrushConverter().ConvertFromString(color)!;
-        ColorLabel.Text = $"Wybierz kolor · {color}";
-        PreviewChanged(this, new RoutedEventArgs());
-    }
-
-    private void ChooseColor_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new ColorPickerWindow(_color) { Owner = this };
-        if (dialog.ShowDialog() == true) SetColor(dialog.SelectedColor);
-    }
-
+    private void PreviewChanged(object sender, RoutedEventArgs e) => AvatarPicker?.SetName(NameInput.Text);
     private void RemoveProfile_Click(object sender, RoutedEventArgs e)
     {
         if (_original is not { } profile) return;
@@ -74,11 +50,14 @@ public partial class AddProfileWindow : Window
     private void AddProfile_Click(object sender, RoutedEventArgs e)
     {
         string name = NameInput.Text.Trim();
-        var error = _original is null ? _session.AddPerson(name, _color) : _session.EditPerson(_original.Name, name, _color);
+        var avatar = AvatarPicker.Appearance;
+        var error = _original is null
+            ? _session.AddPerson(name, avatar.Color, avatar.Icon)
+            : _session.EditPerson(_original.Name, name, avatar.Color, avatar.Icon);
         Error.Text = error ?? string.Empty;
         if (error is not null) return;
 
-        SavedProfile = new ProfileAvatar(name, _color);
+        SavedProfile = new ProfileAvatar(name, avatar.Color, avatar.Icon);
         DialogResult = true;
     }
 }

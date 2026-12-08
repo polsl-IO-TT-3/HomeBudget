@@ -14,6 +14,8 @@ public partial class GospodarstwoPage : UserControl
         InitializeComponent();
         _window = window;
         _gospodarstwo = gospodarstwo;
+        LogoPicker.Configure(gospodarstwo?.Avatar ?? new(), allowPhoto: true);
+        Heading.Text = gospodarstwo is null ? "Nowe gospodarstwo domowe" : "Edytuj gospodarstwo";
         NazwaBox.Text = gospodarstwo?.Nazwa ?? string.Empty;
         StareHasloPanel.Visibility = string.IsNullOrEmpty(gospodarstwo?.HasloHash)
             ? Visibility.Collapsed
@@ -22,7 +24,7 @@ public partial class GospodarstwoPage : UserControl
         if (gospodarstwo is null)
         {
             NoweHasloLabel.Text = "Hasło";
-            ZapiszButton.Content = "Stwórz";
+            ZapiszButton.Content = "Utwórz gospodarstwo";
         }
 
         Loaded += (_, _) =>
@@ -32,10 +34,12 @@ public partial class GospodarstwoPage : UserControl
         };
     }
 
+    private void NameChanged(object sender, TextChangedEventArgs e) => LogoPicker?.SetName(NazwaBox.Text);
+
     private void Cofnij_Click(object sender, RoutedEventArgs e) => _window.PokazListe();
 
     private void Zapisz_Click(object sender, RoutedEventArgs e)
     {
-        ErrorText.Text = _window.ZapiszFormularz(_gospodarstwo, NazwaBox.Text, StareHasloBox.Password, NoweHasloBox.Password);
+        ErrorText.Text = _window.ZapiszFormularz(_gospodarstwo, NazwaBox.Text, StareHasloBox.Password, NoweHasloBox.Password, LogoPicker.Appearance);
     }
 }

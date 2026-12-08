@@ -23,7 +23,7 @@
         </StackPanel.Resources>
 
         <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="19" Margin="0,0,0,12"/>
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><RadioButton x:Name="ExpenseInput" Content="Wydatek" Margin="0,0,18,0"/><RadioButton x:Name="IncomeInput" Content="Przychód"/></StackPanel>
+        <StackPanel x:Name="TypeSelector" Orientation="Horizontal" Margin="0,0,0,12"><RadioButton x:Name="ExpenseInput" Content="Wydatek" Margin="0,0,18,0"/><RadioButton x:Name="IncomeInput" Content="Przychód"/></StackPanel>
         <TextBlock x:Name="SeriesNotice" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
         <Label Content="Opis / tytuł" Target="{Binding ElementName=TitleInput}"/>

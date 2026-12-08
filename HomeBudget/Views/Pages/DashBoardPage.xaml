@@ -11,22 +11,34 @@
                 <TextBlock Text="{Binding Workspace.Nazwa}" FontWeight="Bold" Foreground="#1E293B" FontSize="13"/>
             </StackPanel>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Dodaj wydatek" Click="QuickExpense_Click"
-                        Style="{StaticResource PrimaryButtonStyle}" Height="30" Margin="0,0,8,0"/>
-                <Button Content="Dodaj przychód" Click="QuickIncome_Click"
-                        Style="{StaticResource PrimaryButtonStyle}" Height="30" Margin="0,0,8,0"/>
-                <Button Content="Eksportuj JSON"
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button VerticalAlignment="Center" Click="QuickExpense_Click" Style="{StaticResource SecondaryButtonStyle}" Height="32" Margin="0,0,8,0"
+                        AutomationProperties.Name="Dodaj wydatek">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,1,6,0"/>
+                        <TextBlock Text="Dodaj wydatek" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button VerticalAlignment="Center" Click="QuickIncome_Click" Style="{StaticResource SecondaryButtonStyle}" Height="32" Margin="0,0,8,0"
+                        AutomationProperties.Name="Dodaj przychód">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8D4;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,1,6,0"/>
+                        <TextBlock Text="Dodaj przychód" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Content="Eksportuj JSON" VerticalAlignment="Center"
                         Click="ExportBackup_Click"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Height="30"
                         Margin="0,0,8,0"
                         ToolTip="Zapisz kopię zapasową gospodarstwa do pliku JSON"/>
-                <Button Content="Zmień gospodarstwo / Wyloguj"
-                        Click="Logout_Click"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Height="30"
-                        ToolTip="Wróć do wyboru gospodarstwa"/>
+                <Button Click="Logout_Click" VerticalAlignment="Center" Width="36" Height="36" Padding="0"
+                        Style="{StaticResource TileButton}" BorderThickness="0" Background="Transparent"
+                        AutomationProperties.Name="Zmień gospodarstwo" ToolTip="Zmień gospodarstwo">
+                    <Border x:Name="HouseholdAvatar" Width="36" Height="36" CornerRadius="18">
+                        <TextBlock x:Name="HouseholdGlyph" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Button>
             </StackPanel>
         </DockPanel>
 

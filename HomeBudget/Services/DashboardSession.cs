@@ -9,6 +9,10 @@ internal sealed class DashboardSession : INotifyPropertyChanged
     private string _statusMessage = "Gotowy";
 
     public Gospodarstwo Workspace { get; }
+    public string SelectedMonthTitle => SelectedMonth.ToString("MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
+
+    public string PeriodRangeText => $"{SelectedMonth:dd.MM.yyyy} – {SelectedMonth.AddMonths(1).AddDays(-1):dd.MM.yyyy}";
+
     public DateTime SelectedMonth { get; private set; } = new(DateTime.Today.Year, DateTime.Today.Month, 1);
 
     public IReadOnlyList<WidokTransakcji> MonthlyTransactions { get; private set; } = [];
@@ -38,6 +42,8 @@ internal sealed class DashboardSession : INotifyPropertyChanged
     public void ChangeMonth(int delta)
     {
         SelectedMonth = SelectedMonth.AddMonths(delta);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedMonthTitle)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PeriodRangeText)));
         Refresh();
     }
 
@@ -61,24 +67,26 @@ internal sealed class DashboardSession : INotifyPropertyChanged
         }
     }
 
-    public string? AddPerson(string input, string avatarColor)
+    public string? AddPerson(string input, string avatarColor, string icon = "")
     {
         var name = input.Trim();
         if (name.Length == 0) return "Podaj imię domownika.";
         if (Workspace.Domownicy.Contains(name, StringComparer.OrdinalIgnoreCase))
             return "Domownik o takim imieniu już istnieje.";
         Workspace.KoloryAwatarow[name] = avatarColor;
+        Workspace.IkonyAwatarow[name] = icon;
         Workspace.Domownicy.Add(name);
         var error = Save();
         if (error is not null)
         {
             Workspace.Domownicy.Remove(name);
             Workspace.KoloryAwatarow.Remove(name);
+            Workspace.IkonyAwatarow.Remove(name);
         }
         return error;
     }
 
-    public string? EditPerson(string original, string input, string avatarColor)
+    public string? EditPerson(string original, string input, string avatarColor, string icon = "")
     {
         int index = Workspace.Domownicy.IndexOf(original);
         if (index < 0) return "Profil został już usunięty.";
@@ -92,6 +100,11 @@ internal sealed class DashboardSession : INotifyPropertyChanged
         colors.Remove(original);
         colors[name] = avatarColor;
         Workspace.KoloryAwatarow = colors;
+        var previousIcons = Workspace.IkonyAwatarow;
+        var icons = new Dictionary<string, string>(previousIcons);
+        icons.Remove(original);
+        icons[name] = icon;
+        Workspace.IkonyAwatarow = icons;
         Workspace.Domownicy[index] = name;
 
         var transactions = Workspace.Transakcje.Where(transaction => transaction.Person == original).ToList();
@@ -113,6 +126,7 @@ internal sealed class DashboardSession : INotifyPropertyChanged
         }
 
         Workspace.KoloryAwatarow = previousColors;
+        Workspace.IkonyAwatarow = previousIcons;
         Workspace.Domownicy[index] = original;
         foreach (var transaction in transactions) transaction.Person = original;
         foreach (var entry in overrides) entry.Changes[entry.Key] = entry.Details;
@@ -125,11 +139,13 @@ internal sealed class DashboardSession : INotifyPropertyChanged
         if (index < 0) return "Profil został już usunięty.";
         Workspace.Domownicy.RemoveAt(index);
         Workspace.KoloryAwatarow.Remove(name, out var color);
+        Workspace.IkonyAwatarow.Remove(name, out var icon);
         var error = Save();
         if (error is not null)
         {
             Workspace.Domownicy.Insert(index, name);
             if (color is not null) Workspace.KoloryAwatarow[name] = color;
+            if (icon is not null) Workspace.IkonyAwatarow[name] = icon;
         }
         return error;
     }

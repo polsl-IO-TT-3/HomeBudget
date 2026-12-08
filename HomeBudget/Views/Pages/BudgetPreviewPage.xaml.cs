@@ -59,10 +59,6 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
         e.Handled = true;
     }
 
-    private void PreviousMonth_Click(object sender, RoutedEventArgs e) => ChangeMonth(-1);
-
-    private void NextMonth_Click(object sender, RoutedEventArgs e) => ChangeMonth(1);
-
     private static readonly CultureInfo PlCulture = new("pl-PL");
     private readonly DashboardSession _session;
     private readonly HashSet<string> _dismissedReminders = new();
@@ -73,6 +69,7 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
         _session = session;
         InitializeComponent();
         DataContext = this;
+        MonthControls.DataContext = session;
         _session.Changed += RefreshDashboard;
         _session.PaymentChanged += UpdateReminders;
         RefreshDashboard();
@@ -102,24 +99,11 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
             _session.Workspace.KolejnoscKafelkow = previousOrder;
     }
 
-    public void ChangeMonth(int delta) => _session.ChangeMonth(delta);
-
     public ObservableCollection<WidokTransakcji> RecentTransactions { get; } = new();
     public ObservableCollection<WidokTransakcji> RecurringExpenses { get; } = new();
     public ObservableCollection<PodsumowanieKategorii> CategorySummaries { get; } = new();
     public ObservableCollection<KafelekKategorii> CategoryCards { get; } = new();
     public ObservableCollection<PrzypomnienieItem> Reminders { get; } = new();
-
-    public string SelectedMonthTitle => _session.SelectedMonth.ToString("MMMM yyyy", PlCulture);
-    public string PeriodRangeText
-    {
-        get
-        {
-            var start = new DateTime(_session.SelectedMonth.Year, _session.SelectedMonth.Month, 1);
-            var end = start.AddMonths(1).AddDays(-1);
-            return $"{start:dd.MM.yyyy} – {end:dd.MM.yyyy}";
-        }
-    }
 
     private string _totalIncomeText = "0,00 zł";
     public string TotalIncomeText { get => _totalIncomeText; set { _totalIncomeText = value; OnPropertyChanged(); } }
@@ -155,8 +139,6 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
     {
         var monthTransactions = _session.MonthlyTransactions;
 
-        OnPropertyChanged(nameof(SelectedMonthTitle));
-        OnPropertyChanged(nameof(PeriodRangeText));
 
         RecentTransactions.Clear();
         RecurringExpenses.Clear();

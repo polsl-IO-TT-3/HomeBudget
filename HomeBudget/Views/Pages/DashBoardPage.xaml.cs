@@ -1,3 +1,5 @@
+using System.Windows.Media;
+using HomeBudget.Components;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,12 +24,20 @@ public partial class DashboardPage : UserControl
         _transactions = new BudgetTransactions(session);
 
         PreviewTab.Content = _preview;
-        TransactionsTab.Content = new TransactionsPage(_transactions);
+        TransactionsTab.Content = new TransactionsPage(_transactions, session);
         CategoriesTab.Content = new CategoriesPage(_transactions);
         ProfilesTab.Content = new ProfilesPage(session);
         SettingsTab.Content = new SettingsPage(session, _preview.RestoreReminders, ExportBackup_Click);
         ReminderList.ItemsSource = _preview.Reminders;
         DataContext = session;
+        var appearance = session.Workspace.Avatar;
+        var photo = AvatarEditor.ReadPhoto(appearance.Image);
+        HouseholdAvatar.Background = photo is null
+            ? (Brush)new BrushConverter().ConvertFromString(appearance.Color)!
+            : new ImageBrush(photo) { Stretch = Stretch.UniformToFill };
+        HouseholdGlyph.Foreground = ColorPickerWindow.Contrast(appearance.Color);
+        HouseholdGlyph.Text = photo is not null ? "" : string.IsNullOrEmpty(appearance.Icon)
+            ? AvatarEditor.Initials(session.Workspace.Nazwa) : appearance.Icon;
     }
 
     private void QuickExpense_Click(object sender, RoutedEventArgs e) => OpenQuickTransaction(false);
