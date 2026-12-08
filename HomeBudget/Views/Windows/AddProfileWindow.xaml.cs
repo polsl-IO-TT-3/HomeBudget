@@ -11,6 +11,7 @@ public partial class AddProfileWindow : Window
     private string _color;
     private readonly ProfileAvatar? _original;
 
+    internal bool ProfileRemoved { get; private set; }
     internal ProfileAvatar? SavedProfile { get; private set; }
 
     internal AddProfileWindow(DashboardSession session, string color)
@@ -26,6 +27,7 @@ public partial class AddProfileWindow : Window
         _original = profile;
         Title = Heading.Text = "Edytuj profil";
         SaveButton.Content = "Zapisz zmiany";
+        RemoveButton.Visibility = Visibility.Visible;
         NameInput.Text = profile.Name;
         NameInput.SelectAll();
     }
@@ -51,6 +53,22 @@ public partial class AddProfileWindow : Window
     {
         var dialog = new ColorPickerWindow(_color) { Owner = this };
         if (dialog.ShowDialog() == true) SetColor(dialog.SelectedColor);
+    }
+
+    private void RemoveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (_original is not { } profile) return;
+        var answer = MessageBox.Show(this,
+            $"Usunąć profil „{profile.Name}”? Zapisane transakcje zachowają przypisane imię.",
+            "Usuwanie profilu", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return;
+
+        var error = _session.RemovePerson(profile.Name);
+        Error.Text = error ?? string.Empty;
+        if (error is not null) return;
+
+        ProfileRemoved = true;
+        DialogResult = true;
     }
 
     private void AddProfile_Click(object sender, RoutedEventArgs e)

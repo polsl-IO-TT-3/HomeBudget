@@ -134,6 +134,8 @@ internal sealed class DashboardSession : INotifyPropertyChanged
         return error;
     }
 
+    public string DatabasePath => _baza.Sciezka;
+
     public void Export(string path) => _baza.Eksportuj(Workspace, path);
 
     private bool OnRecurringPaidChanged()

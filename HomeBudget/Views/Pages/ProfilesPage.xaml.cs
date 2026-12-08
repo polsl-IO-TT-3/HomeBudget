@@ -47,21 +47,11 @@ public partial class ProfilesPage : UserControl
     {
         if (sender is not Button { DataContext: ProfileAvatar profile }) return;
         var dialog = new AddProfileWindow(_session, profile) { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() == true && dialog.SavedProfile is { } edited)
+        if (dialog.ShowDialog() != true) return;
+        if (dialog.ProfileRemoved)
+            _profiles.Remove(profile);
+        else if (dialog.SavedProfile is { } edited)
             _profiles[_profiles.IndexOf(profile)] = edited;
-    }
-
-    private void RemoveProfile_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { DataContext: ProfileAvatar profile }) return;
-        var answer = MessageBox.Show(Window.GetWindow(this),
-            $"Usunąć profil „{profile.Name}”? Zapisane transakcje zachowają przypisane imię.",
-            "Usuwanie profilu", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-        if (answer != MessageBoxResult.Yes) return;
-
-        var error = _session.RemovePerson(profile.Name);
-        Error.Text = error ?? string.Empty;
-        if (error is null) _profiles.Remove(profile);
     }
 }
 

@@ -6,7 +6,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <DataTemplate x:Key="Category">
-            <Grid AllowDrop="True" Background="Transparent" DragOver="CategoryDragOver" Drop="CategoryDrop">
+            <Grid Height="238" AllowDrop="True" Background="Transparent" DragOver="CategoryDragOver" Drop="CategoryDrop">
             <components:DashboardSectionCard Title="{Binding HeaderTitle}"
                                  HeaderBackground="{Binding HeaderColor}"
                                  HeaderForeground="#1E293B"
@@ -14,12 +14,12 @@
                                 <DataGrid ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" CanUserDeleteRows="False"
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
-                                      Background="White" RowHeight="27" Height="185">
+                                      Background="White">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="55"/>
-                                        <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*"/>
-                                        <DataGridTextColumn Header="TYP" Binding="{Binding TypeLabel}" Width="68"/>
-                                        <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="88"/>
+                                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="59" ElementStyle="{StaticResource TableText}"/>
+                                        <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" MinWidth="72" ElementStyle="{StaticResource TableDescription}"/>
+                                        <DataGridTextColumn Header="TYP" Binding="{Binding TypeLabel}" Width="Auto" ElementStyle="{StaticResource TableText}"/>
+                                        <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="Auto" MinWidth="110" ElementStyle="{StaticResource TableText}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </components:DashboardSectionCard>
@@ -91,7 +91,7 @@
                 <components:KpiCard Grid.Column="2"  Margin="6,0" HorizontalContentAlignment="Stretch" Title="AKTUALNE WYDATKI" ValueText="{Binding TotalExpensesText}"/>
                 <components:KpiCard Grid.Column="3"  Margin="6,0,0,0" HorizontalContentAlignment="Stretch" Title="POZOSTAŁO W BUDŻECIE" ValueText="{Binding RemainingBudgetText}" ValueBrush="#15803D"/>
             </Grid>
-            <Grid Margin="7,0,7,10">
+            <Grid Height="250" Margin="7,0,7,10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
@@ -101,11 +101,11 @@
                     <DataGrid ItemsSource="{Binding RecentTransactions}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
-                              Background="White" RowHeight="28" Height="215">
+                              Background="White">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="60"/>
-                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*"/>
-                            <DataGridTextColumn Header="KWOTA" Binding="{Binding SignedAmount, StringFormat={}{0:N2} zł}" Width="95"/>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="59" ElementStyle="{StaticResource TableText}"/>
+                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" MinWidth="72" ElementStyle="{StaticResource TableDescription}"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding SignedAmount, StringFormat={}{0:N2} zł}" Width="Auto" MinWidth="110" ElementStyle="{StaticResource TableText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>
@@ -117,12 +117,12 @@
                     <DataGrid ItemsSource="{Binding RecurringExpenses}" AutoGenerateColumns="False"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
-                              Background="White" RowHeight="28" Height="215">
+                              Background="White">
                         <DataGrid.Columns>
-                            <DataGridCheckBoxColumn Header="OPŁ." Binding="{Binding IsPaid, UpdateSourceTrigger=PropertyChanged}" Width="45"/>
-                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="60" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="95" IsReadOnly="True"/>
+                            <DataGridCheckBoxColumn Header="OPŁ." Binding="{Binding IsPaid, UpdateSourceTrigger=PropertyChanged}" Width="Auto"/>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="59" IsReadOnly="True" ElementStyle="{StaticResource TableText}"/>
+                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" IsReadOnly="True" MinWidth="72" ElementStyle="{StaticResource TableDescription}"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="Auto" MinWidth="110" IsReadOnly="True" ElementStyle="{StaticResource TableText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>
@@ -133,7 +133,7 @@
                     <components:DonutChartControl SpentRatio="{Binding SpentRatio}" Margin="8"/>
                 </components:DashboardSectionCard>
             </Grid>
-            <Grid Margin="7,0,7,10">
+            <Grid Height="250" Margin="7,0,7,10">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                 <components:DashboardSectionCard Margin="0,0,6,0"
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
@@ -142,11 +142,11 @@
                     <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
-                              Background="White" RowHeight="28" Height="220">
+                              Background="White">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryName}" Width="*"/>
-                            <DataGridTextColumn Header="PLANOWANY LIMIT" Binding="{Binding PlannedLimitText}" Width="140"/>
-                            <DataGridTextColumn Header="RZECZYWISTE WYDATKI" Binding="{Binding ActualSpentText}" Width="150"/>
+                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryName}" Width="*" MinWidth="72" ElementStyle="{StaticResource TableDescription}"/>
+                            <DataGridTextColumn Header="PLANOWANY LIMIT" Binding="{Binding PlannedLimitText}" Width="Auto" MinWidth="110" ElementStyle="{StaticResource TableText}"/>
+                            <DataGridTextColumn Header="RZECZYWISTE WYDATKI" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="110" ElementStyle="{StaticResource TableText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>
@@ -157,11 +157,11 @@
                     <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
-                              Background="White" RowHeight="28" Height="220">
+                              Background="White">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryName}" Width="*"/>
-                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="105"/>
-                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="55"/>
+                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryName}" Width="*" MinWidth="72" ElementStyle="{StaticResource TableDescription}"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="110" ElementStyle="{StaticResource TableText}"/>
+                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" ElementStyle="{StaticResource TableText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>

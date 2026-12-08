@@ -11,6 +11,7 @@ public partial class DashboardPage : UserControl
     private readonly DashboardSession _session;
     private readonly BudgetPreviewPage _preview;
     private readonly Action _logout;
+    private readonly BudgetTransactions _transactions;
 
     internal DashboardPage(DashboardSession session, Action logout)
     {
@@ -18,15 +19,24 @@ public partial class DashboardPage : UserControl
         _session = session;
         _logout = logout;
         _preview = new BudgetPreviewPage(session);
-        var transactions = new BudgetTransactions(session);
+        _transactions = new BudgetTransactions(session);
 
         PreviewTab.Content = _preview;
-        TransactionsTab.Content = new TransactionsPage(transactions);
-        CategoriesTab.Content = new CategoriesPage(transactions);
+        TransactionsTab.Content = new TransactionsPage(_transactions);
+        CategoriesTab.Content = new CategoriesPage(_transactions);
         ProfilesTab.Content = new ProfilesPage(session);
-        SettingsTab.Content = new SettingsPage(session);
+        SettingsTab.Content = new SettingsPage(session, _preview.RestoreReminders, ExportBackup_Click);
         ReminderList.ItemsSource = _preview.Reminders;
         DataContext = session;
+    }
+
+    private void QuickExpense_Click(object sender, RoutedEventArgs e) => OpenQuickTransaction(false);
+
+    private void QuickIncome_Click(object sender, RoutedEventArgs e) => OpenQuickTransaction(true);
+
+    private void OpenQuickTransaction(bool income)
+    {
+        new EditTransactionWindow(_transactions, null, income) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
     private void ExportBackup_Click(object sender, RoutedEventArgs e)

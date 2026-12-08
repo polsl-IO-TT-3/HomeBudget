@@ -21,6 +21,45 @@ internal sealed class BazaDanych
         _nazwaBlokady = $"HomeBudget-{Convert.ToHexString(identyfikator)}";
     }
 
+    public string Sciezka => _sciezka;
+    public static string DomyslnyKatalog => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HomeBudget");
+
+    private static string PlikLokalizacji => Path.Combine(DomyslnyKatalog, "lokalizacja.txt");
+
+    public static BazaDanych OtworzSkonfigurowana()
+    {
+        if (!File.Exists(PlikLokalizacji)) return new BazaDanych(DomyslnyKatalog);
+
+        var baza = new BazaDanych(File.ReadAllText(PlikLokalizacji));
+        if (!File.Exists(baza.Sciezka))
+            throw new FileNotFoundException("Skonfigurowany plik danych jest niedostępny.", baza.Sciezka);
+        return baza;
+    }
+
+    public BazaDanych ZmienLokalizacje(string katalog, bool otworzIstniejaca)
+    {
+        var target = new BazaDanych(katalog);
+        if (string.Equals(_sciezka, target.Sciezka, StringComparison.OrdinalIgnoreCase)) return this;
+
+        var snapshot = Wczytaj();
+        target.ZBlokada(() =>
+        {
+            if (File.Exists(target.Sciezka))
+            {
+                if (!otworzIstniejaca)
+                    throw new IOException("W wybranym folderze pojawił się plik gospodarstw. Wybierz lokalizację ponownie.");
+                target.WczytajPlik();
+            }
+            else ZapiszAtomowo(target.Sciezka, stream => JsonSerializer.Serialize(stream, snapshot, JsonOptions), overwrite: false);
+            return true;
+        });
+
+        Directory.CreateDirectory(DomyslnyKatalog);
+        ZapiszAtomowo(PlikLokalizacji, stream => stream.Write(Encoding.UTF8.GetBytes(Path.GetDirectoryName(target.Sciezka)!)));
+        return target;
+    }
+
     public List<Gospodarstwo> Wczytaj() => ZBlokada(WczytajPlik);
 
     public void Utworz(string nazwa, string haslo)
@@ -81,6 +120,16 @@ internal sealed class BazaDanych
     public void Usun(Gospodarstwo gospodarstwo) => ZmienPlik(gospodarstwa =>
         gospodarstwa.RemoveAt(ZnajdzGospodarstwo(gospodarstwa, gospodarstwo)));
 
+    public string ZapiszKopieZapasowa() => ZBlokada(() =>
+    {
+        var gospodarstwa = WczytajPlik();
+        string katalog = Path.Combine(Path.GetDirectoryName(_sciezka)!, "Kopie zapasowe");
+        Directory.CreateDirectory(katalog);
+        string plik = Path.Combine(katalog, $"gospodarstwa-{DateTime.Now:yyyyMMdd-HHmmss-fffffff}-{Guid.NewGuid():N}.json");
+        ZapiszAtomowo(plik, stream => JsonSerializer.Serialize(stream, gospodarstwa, JsonOptions), overwrite: false);
+        return plik;
+    });
+
     public void Eksportuj(Gospodarstwo gospodarstwo, string sciezka)
     {
         if (string.Equals(Path.GetFullPath(sciezka), _sciezka, StringComparison.OrdinalIgnoreCase))
@@ -107,25 +156,27 @@ internal sealed class BazaDanych
     {
         var gospodarstwa = WczytajPlik();
         zmiana(gospodarstwa);
-        var plikTymczasowy = $"{_sciezka}.{Guid.NewGuid():N}.tmp";
+        ZapiszAtomowo(_sciezka, stream => JsonSerializer.Serialize(stream, gospodarstwa, JsonOptions));
+        return true;
+    });
 
+    private static void ZapiszAtomowo(string sciezka, Action<FileStream> zapisz, bool overwrite = true)
+    {
+        var plikTymczasowy = $"{sciezka}.{Guid.NewGuid():N}.tmp";
         try
         {
             using (var strumien = new FileStream(plikTymczasowy, FileMode.CreateNew, FileAccess.Write))
             {
-                JsonSerializer.Serialize(strumien, gospodarstwa, JsonOptions);
+                zapisz(strumien);
                 strumien.Flush(flushToDisk: true);
             }
-
-            File.Move(plikTymczasowy, _sciezka, overwrite: true);
+            File.Move(plikTymczasowy, sciezka, overwrite);
         }
         finally
         {
             File.Delete(plikTymczasowy);
         }
-
-        return true;
-    });
+    }
 
     private T ZBlokada<T>(Func<T> akcja)
     {

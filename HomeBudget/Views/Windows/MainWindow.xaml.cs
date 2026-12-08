@@ -1,4 +1,4 @@
-using System.IO;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using HomeBudget.Services;
@@ -16,14 +16,29 @@ public partial class MainWindow : Window
         Loaded += OtworzBaze;
     }
 
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || _baza is null) return;
+
+        try
+        {
+            _baza.ZapiszKopieZapasowa();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Nie udało się zapisać kopii zapasowej.\n{ex.Message}",
+                "Kopia zapasowa HomeBudget", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void OtworzBaze(object sender, RoutedEventArgs e)
     {
         Loaded -= OtworzBaze;
 
         try
         {
-            var katalog = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HomeBudget");
-            _baza = new BazaDanych(katalog);
+            _baza = BazaDanych.OtworzSkonfigurowana();
             PokazListe();
         }
         catch (Exception ex)
@@ -32,6 +47,12 @@ public partial class MainWindow : Window
                 "Błąd HomeBudget", MessageBoxButton.OK, MessageBoxImage.Error);
             Close();
         }
+    }
+
+    internal void ZmienLokalizacjeBazy(string katalog, bool otworzIstniejaca)
+    {
+        _baza = _baza.ZmienLokalizacje(katalog, otworzIstniejaca);
+        PokazListe();
     }
 
     internal void PokazListe() => Wykonaj(() =>

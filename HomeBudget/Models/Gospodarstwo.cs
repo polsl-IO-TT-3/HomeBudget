@@ -14,10 +14,16 @@ public class Gospodarstwo
 
     public List<string> KolejnoscKafelkow { get; set; } = new();
 
+    public const string DomyslnyKolorOstrzezenia = "#FFF3CC";
+    public const string DomyslnyKolorPrzekroczenia = "#FCE1E6";
+    public const string DomyslnyKolorPlatnosci = "#E8E3FF";
+
+    public int ProgOstrzezeniaBudzetu { get; set; } = 80;
+    public int DniPrzedPlatnoscia { get; set; } = 5;
     public int ProgOstrzezeniaLimitu { get; set; } = 80;
-    public string KolorOstrzezeniaLimitu { get; set; } = "#FFF3CC";
-    public string KolorPrzekroczeniaLimitu { get; set; } = "#FCE1E6";
-    public string KolorPrzypomnieniaPlatnosci { get; set; } = "#E8E3FF";
+    public string KolorOstrzezeniaLimitu { get; set; } = DomyslnyKolorOstrzezenia;
+    public string KolorPrzekroczeniaLimitu { get; set; } = DomyslnyKolorPrzekroczenia;
+    public string KolorPrzypomnieniaPlatnosci { get; set; } = DomyslnyKolorPlatnosci;
 
     public bool LimityTylkoRaz { get; set; }
     public bool PlatnosciTylkoRaz { get; set; }

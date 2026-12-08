@@ -12,6 +12,10 @@
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Dodaj wydatek" Click="QuickExpense_Click"
+                        Style="{StaticResource PrimaryButtonStyle}" Height="30" Margin="0,0,8,0"/>
+                <Button Content="Dodaj przychód" Click="QuickIncome_Click"
+                        Style="{StaticResource PrimaryButtonStyle}" Height="30" Margin="0,0,8,0"/>
                 <Button Content="Eksportuj JSON"
                         Click="ExportBackup_Click"
                         Style="{StaticResource SecondaryButtonStyle}"

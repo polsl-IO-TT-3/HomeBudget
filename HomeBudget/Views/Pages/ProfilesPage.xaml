@@ -25,18 +25,17 @@
             <ItemsControl x:Name="ProfileList" Margin="0,14,0,20">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate><DataTemplate>
-                    <StackPanel Width="100" Margin="0,0,10,12">
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Avatar}"/>
-                        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" Margin="0,6,0,0" FontWeight="SemiBold"/>
-                        <Button Content="Edytuj profil" Click="EditProfile_Click" Margin="0,6,0,0"
-                                Style="{StaticResource SecondaryButtonStyle}" Height="28" FontSize="11"/>
-                        <Button Content="Usuń profil" Click="RemoveProfile_Click" Margin="0,6,0,0"
-                                Style="{StaticResource SecondaryButtonStyle}" Height="28" FontSize="11"/>
-                    </StackPanel>
+                    <Button Width="124" Margin="0,0,10,12" VerticalAlignment="Top"
+                            Click="EditProfile_Click" Style="{StaticResource TileButton}" BorderThickness="0" Background="Transparent"
+                            AutomationProperties.Name="{Binding Name}" ToolTip="Zarządzaj profilem">
+                        <StackPanel>
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Avatar}"/>
+                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" Margin="0,8,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
                 </DataTemplate></ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock x:Name="Error" Foreground="#B91C1C" TextWrapping="Wrap"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

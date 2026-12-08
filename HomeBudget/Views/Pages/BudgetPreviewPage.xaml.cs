@@ -227,6 +227,24 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
         UpdateReminders();
     }
 
+    public string? RestoreReminders()
+    {
+        var workspace = _session.Workspace;
+        var previous = workspace.PokazanePowiadomienia;
+        workspace.PokazanePowiadomienia = new();
+        var error = _session.Save();
+        if (error is not null)
+        {
+            workspace.PokazanePowiadomienia = previous;
+            return error;
+        }
+
+        _dismissedReminders.Clear();
+        _shownThisSession.Clear();
+        UpdateReminders();
+        return null;
+    }
+
     private void UpdateReminders()
     {
         var workspace = _session.Workspace;
@@ -247,6 +265,22 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
 
         var expenses = _session.MonthlyTransactions.Where(t => t.Type == TypTransakcji.Wydatek)
             .GroupBy(t => t.CategoryId).ToDictionary(group => group.Key, group => group.Sum(t => t.Amount));
+        decimal income = _session.MonthlyTransactions.Where(t => t.Type == TypTransakcji.Przychod).Sum(t => t.Amount);
+        decimal totalSpent = expenses.Values.Sum();
+        if (income > 0 && totalSpent >= income * (Math.Clamp(workspace.ProgOstrzezeniaBudzetu, 10, 100) / 100m))
+        {
+            bool reached = totalSpent >= income;
+            string kind = reached ? "budget-reached" : "budget-warning";
+            Add(new PrzypomnienieItem
+            {
+                ReminderKey = $"{kind}:{_session.SelectedMonth:yyyy-MM}",
+                BackgroundColor = reached ? workspace.KolorPrzekroczeniaLimitu : workspace.KolorOstrzezeniaLimitu,
+                Message = reached
+                    ? $"Osiągnięto lub przekroczono budżet ogólny. Wydano {totalSpent:N2} z {income:N2} zł."
+                    : $"Zbliżasz się do budżetu ogólnego. Wydano {totalSpent:N2} z {income:N2} zł."
+            }, workspace.LimityTylkoRaz);
+        }
+
         foreach (var category in workspace.Kategorie.Where(c => !c.IsArchived && c.MonthlyLimit > 0))
         {
             decimal spent = expenses.GetValueOrDefault(category.Id);
@@ -264,20 +298,18 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
         }
 
         var today = DateTime.Today;
-        var horizon = today.AddDays(5);
-
-        var monthsToCheck = new[]
-        {
-            new DateTime(today.Year, today.Month, 1),
-            new DateTime(horizon.Year, horizon.Month, 1)
-        }.Distinct();
+        var horizon = today.AddDays(Math.Clamp(workspace.DniPrzedPlatnoscia, 0, 30));
+        var earliest = today.AddDays(-30);
+        var firstMonth = new DateTime(earliest.Year, earliest.Month, 1);
+        var monthCount = (horizon.Year - firstMonth.Year) * 12 + horizon.Month - firstMonth.Month + 1;
+        var monthsToCheck = Enumerable.Range(0, monthCount).Select(firstMonth.AddMonths);
 
         var upcoming = monthsToCheck
             .SelectMany(_session.GetTransactionsForMonth)
             .Where(t => t.Type == TypTransakcji.Wydatek
                         && t.IsRecurring
                         && !t.IsPaid
-                        && t.Date.Date >= today
+                        && t.Date.Date >= earliest
                         && t.Date.Date <= horizon)
             .OrderBy(t => t.Date)
             .ToList();
@@ -294,9 +326,11 @@ public partial class BudgetPreviewPage : UserControl, INotifyPropertyChanged
             Add(new PrzypomnienieItem
             {
                 Payment = item,
-                BackgroundColor = workspace.KolorPrzypomnieniaPlatnosci,
+                BackgroundColor = item.Date.Date < today ? workspace.KolorPrzekroczeniaLimitu : workspace.KolorPrzypomnieniaPlatnosci,
                 ReminderKey = key,
-                Message = $"Przypomnienie o opłacie cyklicznej: „{item.Title}” — termin płatności {whenText} ({item.Amount:N2} zł)."
+                Message = item.Date.Date < today
+                    ? $"Zaległa opłata cykliczna „{item.Title}”, termin {item.Date:dd.MM.yyyy} ({item.Amount:N2} zł)."
+                    : $"Opłata cykliczna „{item.Title}”, termin {whenText} ({item.Amount:N2} zł)."
             }, workspace.PlatnosciTylkoRaz);
         }
 
