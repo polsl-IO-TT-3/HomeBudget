@@ -134,9 +134,43 @@ namespace HomeBudget
 
             Loaded += (s, e) =>
             {
+                AdjustWindowWidthToAmount();
                 TitleBox.Focus();
                 TitleBox.SelectAll();
             };
+        }
+
+        private void AmountBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            AdjustWindowWidthToAmount();
+        }
+
+        private void AdjustWindowWidthToAmount()
+        {
+            if (AmountBox == null || !IsLoaded) return;
+
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var formatted = new FormattedText(
+                AmountBox.Text ?? string.Empty,
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                new Typeface(AmountBox.FontFamily, AmountBox.FontStyle, AmountBox.FontWeight, AmountBox.FontStretch),
+                AmountBox.FontSize,
+                Brushes.Black,
+                dpi.PixelsPerDip);
+
+            // AmountBox zajmuje połowę szerokości formularza (Grid 2 kolumny + odstęp 14 + marginesy 48)
+            double neededBoxWidth = formatted.Width + 32.0;
+            double desiredWindowWidth = Math.Max(MinWidth, (neededBoxWidth * 2.0) + 74.0);
+            var workArea = SystemParameters.WorkArea;
+            desiredWindowWidth = Math.Min(desiredWindowWidth, Math.Max(MinWidth, workArea.Width - 40.0));
+
+            if (Math.Abs(Width - desiredWindowWidth) > 2.0)
+            {
+                double delta = desiredWindowWidth - Width;
+                Width = desiredWindowWidth;
+                Left = Math.Clamp(Left - (delta / 2.0), workArea.Left + 12.0, Math.Max(workArea.Left + 12.0, workArea.Right - Width - 12.0));
+            }
         }
 
         private void ScopeRadio_Changed(object sender, RoutedEventArgs e)

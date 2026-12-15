@@ -112,7 +112,7 @@
             <DockPanel>
                 <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="10,6">
                     <DockPanel>
-                        <TextBlock Text="Wskazówka: zaznacz transakcję i kliknij „Edytuj zaznaczoną” powyżej (lub kliknij dwukrotnie wiersz)"
+                        <TextBlock Text="Wskazówka: kliknij dwukrotnie wiersz, aby edytować transakcję, albo zaznacz ją i naciśnij Del, aby usunąć"
                                    FontSize="11.5"
                                    Foreground="#64748B"
                                    VerticalAlignment="Center"/>
@@ -123,7 +123,7 @@
                                 HorizontalAlignment="Right"
                                 Height="28"
                                 FontSize="11.5"
-                                ToolTip="Usuń wybraną transakcję z listy"/>
+                                ToolTip="Usuń wybraną transakcję z listy (klawisz Del)"/>
                     </DockPanel>
                 </Border>
 
@@ -136,22 +136,26 @@
                           CanUserDeleteRows="False"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
+                          HorizontalScrollBarVisibility="Disabled"
                           BorderThickness="0"
                           Background="White"
                           RowHeight="36"
+                          PreviewKeyDown="TransactionsGrid_PreviewKeyDown"
                           MouseDoubleClick="TransactionsGrid_MouseDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="Auto" MinWidth="112"/>
-                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="180"/>
-                        <DataGridTextColumn Header="OPIS / TYTUŁ" Binding="{Binding Title}" Width="*"/>
-                        <DataGridTextColumn Header="OD KOGO / UŻYTKOWNIK" Binding="{Binding ProfileDisplayName}" Width="160"/>
-                        <DataGridTextColumn Header="CYKLICZNA" Binding="{Binding RecurrenceColumnText}" Width="Auto" MinWidth="112"/>
-                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="120">
+                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="Auto" MinWidth="92"/>
+                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="1.1*" MinWidth="85" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="OPIS / TYTUŁ" Binding="{Binding Title}" Width="1.5*" MinWidth="85" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="OD KOGO / UŻYTKOWNIK" Binding="{Binding ProfileDisplayName}" Width="0.95*" MinWidth="85" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="CYKLICZNA" Binding="{Binding RecurrenceColumnText}" Width="Auto" MinWidth="96"/>
+                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="105">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding SignedAmountText}"
                                                VerticalAlignment="Center"
-                                               FontWeight="SemiBold">
+                                               FontWeight="SemiBold"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="None">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="#1E293B"/>

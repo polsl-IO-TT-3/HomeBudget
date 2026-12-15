@@ -1,7 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
-using HomeBudget.Services;
 
 namespace HomeBudget.Components
 {
@@ -28,28 +27,6 @@ namespace HomeBudget.Components
             }
 
             NavigationService.GetNavigationService(this)?.Navigate(new DashboardPage(wybraneGospodarstwo));
-        }
-
-        private void Edytuj_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is not Gospodarstwo wybraneGospodarstwo) return;
-
-            NavigationService.GetNavigationService(this)?.Navigate(new EdycjaGospodarstwaPage(wybraneGospodarstwo));
-        }
-
-        private void Usun_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is not Gospodarstwo wybraneGospodarstwo) return;
-
-            var oknoUsuwania = new UsunGospodarstwoWindow(wybraneGospodarstwo)
-            {
-                Owner = Window.GetWindow(this)
-            };
-
-            if (oknoUsuwania.ShowDialog() == true)
-            {
-                BudgetApiProvider.Current.DeleteHousehold(wybraneGospodarstwo);
-            }
         }
     }
 }

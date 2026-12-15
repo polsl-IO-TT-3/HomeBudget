@@ -15,14 +15,16 @@ namespace HomeBudget
     {
         private readonly IBudgetApi _api = BudgetApiProvider.Current;
         private readonly Gospodarstwo _gospodarstwo;
+        private readonly Action<bool>? _onFinished;
         private string _wybranaIkona;
         private string _wybranyKolor;
         private string? _logoObrazekBase64;
 
-        public EdycjaGospodarstwaPage(Gospodarstwo gospodarstwo)
+        public EdycjaGospodarstwaPage(Gospodarstwo gospodarstwo, Action<bool>? onFinished = null)
         {
             InitializeComponent();
             _gospodarstwo = gospodarstwo;
+            _onFinished = onFinished;
             _wybranaIkona = gospodarstwo.LogoIkona;
             _wybranyKolor = gospodarstwo.LogoKolor;
             _logoObrazekBase64 = gospodarstwo.LogoObrazekBase64;
@@ -272,6 +274,11 @@ namespace HomeBudget
 
         private void Cofnij_Click(object sender, RoutedEventArgs e)
         {
+            if (_onFinished != null)
+            {
+                _onFinished(false);
+                return;
+            }
             WrocDoListy();
         }
 
@@ -308,6 +315,11 @@ namespace HomeBudget
                 _logoObrazekBase64,
                 NoweHasloBox.Password);
 
+            if (_onFinished != null)
+            {
+                _onFinished(true);
+                return;
+            }
             WrocDoListy();
         }
 

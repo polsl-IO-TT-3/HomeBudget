@@ -157,5 +157,46 @@ namespace HomeBudget
             _viewModel.ResetAlertColorsCommand.Execute(null);
             BuildAlertColorPickers();
         }
+
+        private void EditHousehold_Click(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is not MainWindow mainWindow) return;
+
+            var editPage = new EdycjaGospodarstwaPage(
+                _viewModel.LoggedInWorkspace,
+                onFinished: saved =>
+                {
+                    if (mainWindow.MainFrame.CanGoBack)
+                    {
+                        mainWindow.MainFrame.GoBack();
+                    }
+                    else
+                    {
+                        mainWindow.MainFrame.Navigate(new DashboardPage(_viewModel.LoggedInWorkspace));
+                    }
+
+                    if (saved)
+                    {
+                        _viewModel.NotifyHouseholdUpdated();
+                    }
+                });
+
+            mainWindow.MainFrame.Navigate(editPage);
+        }
+
+        private void DeleteHousehold_Click(object sender, RoutedEventArgs e)
+        {
+            var gospodarstwo = _viewModel.LoggedInWorkspace;
+            var oknoUsuwania = new UsunGospodarstwoWindow(gospodarstwo)
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (oknoUsuwania.ShowDialog() == true)
+            {
+                _viewModel.Api.DeleteHousehold(gospodarstwo);
+                _viewModel.LogoutCommand.Execute(null);
+            }
+        }
     }
 }

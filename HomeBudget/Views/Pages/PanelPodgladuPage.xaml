@@ -4,10 +4,24 @@
       xmlns:components="clr-namespace:HomeBudget.Components"
       Title="Panel podglądu"
       Background="White">
-    <ScrollViewer x:Name="OverviewScrollViewer"
-                  VerticalScrollBarVisibility="Auto"
-                  Padding="14"
-                  PreviewMouseWheel="OverviewScrollViewer_PreviewMouseWheel">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom"
+                Background="#F8FAFC"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,1,0,0"
+                Padding="14,7"
+                Visibility="{Binding HasCategoryCards, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="Wskazówka: chwyć nagłówek osobnego kafelka kategorii myszką (⋮⋮) i przeciągnij na inny kafelek, aby zmienić ich kolejność"
+                       FontSize="11.5"
+                       Foreground="#64748B"
+                       VerticalAlignment="Center"/>
+        </Border>
+
+        <ScrollViewer x:Name="OverviewScrollViewer"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="14"
+                      SizeChanged="OverviewScrollViewer_SizeChanged"
+                      PreviewMouseWheel="OverviewScrollViewer_PreviewMouseWheel">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -90,20 +104,23 @@
                               CanUserDeleteRows="False"
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
+                              HorizontalScrollBarVisibility="Disabled"
                               BorderThickness="0"
                               Background="White"
                               RowHeight="34"
                               Height="242"
                               ToolTip="Podgląd ostatnich transakcji w wybranym miesiącu">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="68"/>
-                            <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="*" MinWidth="70"/>
-                            <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="105">
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="54"/>
+                            <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="*" MinWidth="45" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                            <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="92">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding SignedAmountText}"
                                                    VerticalAlignment="Center"
                                                    FontWeight="SemiBold"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="None"
                                                    Margin="4,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -135,15 +152,16 @@
                               CanUserDeleteRows="False"
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
+                              HorizontalScrollBarVisibility="Disabled"
                               BorderThickness="0"
                               Background="White"
                               RowHeight="34"
                               Height="215">
                         <DataGrid.Columns>
-                            <DataGridCheckBoxColumn Header="OPŁ." Binding="{Binding IsPaid, UpdateSourceTrigger=PropertyChanged}" Width="Auto" MinWidth="50"/>
-                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="68" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" MinWidth="70" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="Auto" MinWidth="102" IsReadOnly="True"/>
+                            <DataGridCheckBoxColumn Header="OPŁ." Binding="{Binding IsPaid, UpdateSourceTrigger=PropertyChanged}" Width="Auto" MinWidth="46"/>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="54" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" MinWidth="45" IsReadOnly="True" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł, ConverterCulture=pl-PL}" Width="Auto" MinWidth="92" IsReadOnly="True" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>
@@ -164,12 +182,13 @@
                                              Margin="0,0,0,16">
                 <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                           CanUserAddRows="False" CanUserDeleteRows="False"
-                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
                           Background="White" RowHeight="34" MaxHeight="220">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="120"/>
-                        <DataGridTextColumn Header="PLANOWANY LIMIT" Binding="{Binding PlannedLimitText}" Width="Auto" MinWidth="150"/>
-                        <DataGridTextColumn Header="RZECZYWISTE WYDATKI" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="165"/>
+                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="80" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="PLANOWANY LIMIT" Binding="{Binding PlannedLimitText}" Width="Auto" MinWidth="135" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
+                        <DataGridTextColumn Header="RZECZYWISTE WYDATKI" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="150" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </components:DashboardSectionCard>
@@ -188,12 +207,13 @@
                                                  TotalText="{Binding TotalExpensesText}">
                     <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
-                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
                               Background="White" RowHeight="34" MaxHeight="210">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="100"/>
-                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="110"/>
-                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" MinWidth="62"/>
+                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="70" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="95" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
+                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" MinWidth="54"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>
@@ -204,30 +224,28 @@
                                                  TotalText="{Binding TotalIncomeText}">
                     <DataGrid ItemsSource="{Binding IncomeCategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
-                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
                               Background="White" RowHeight="34" MaxHeight="210">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="100"/>
-                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="110"/>
-                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" MinWidth="62"/>
+                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="70" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="95" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
+                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" MinWidth="54"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </components:DashboardSectionCard>
             </Grid>
 
-            <!-- WIERSZ 5: OSOBNE KAFELKI WYBRANYCH KATEGORII (PRZECIĄGANE MYSZKĄ ZA NAGŁÓWEK) -->
+            <!-- WIERSZ 5: OSOBNE KAFELKI WYBRANYCH KATEGORII -->
             <StackPanel Grid.Row="4" Visibility="{Binding HasCategoryCards, Converter={StaticResource BoolToVis}}">
-                <StackPanel Orientation="Horizontal" Margin="2,0,0,8">
-                    <TextBlock Text="WYBRANE KATEGORIE — OSOBNE KAFELKI"
-                               FontSize="12" FontWeight="Bold" Foreground="#475569"/>
-                    <TextBlock Text="   (chwyć nagłówek myszką ⋮⋮ i przeciągnij na inną kategorię, aby zmienić kolejność)"
-                               FontSize="11.5" FontStyle="Italic" Foreground="#64748B"/>
-                </StackPanel>
+                <TextBlock Text="WYBRANE KATEGORIE — OSOBNE KAFELKI"
+                           FontSize="12" FontWeight="Bold" Foreground="#475569"
+                           Margin="2,0,0,8"/>
 
                 <ItemsControl ItemsSource="{Binding CategoryCards}" Margin="-6,0" VerticalAlignment="Top">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                            <UniformGrid Columns="2" VerticalAlignment="Top" Loaded="CategoryCardsGrid_Loaded"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
@@ -241,18 +259,21 @@
                                  Margin="6,0,6,14">
                                 <DataGrid ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" CanUserDeleteRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
                                       Background="White" RowHeight="32" Height="185">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="66"/>
-                                        <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="*" MinWidth="65"/>
-                                        <DataGridTextColumn Header="OD KOGO" Binding="{Binding ProfileDisplayName}" Width="Auto" MinWidth="80"/>
-                                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="105">
+                                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="54"/>
+                                        <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="1.2*" MinWidth="50" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                                        <DataGridTextColumn Header="OD KOGO" Binding="{Binding ProfileDisplayName}" Width="0.8*" MinWidth="55" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="95">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding SignedAmountText}"
                                                                VerticalAlignment="Center"
-                                                               FontWeight="SemiBold">
+                                                               FontWeight="SemiBold"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="None">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Foreground" Value="#1E293B"/>
@@ -276,4 +297,5 @@
             </StackPanel>
         </Grid>
     </ScrollViewer>
+    </DockPanel>
 </Page>

@@ -68,9 +68,25 @@
                     </Style>
                 </Border.Style>
                 <DockPanel>
-                    <TextBlock Text="SUMA" FontWeight="Bold" FontSize="11.5" Foreground="#1E293B"/>
-                    <TextBlock Text="{Binding TotalText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                               FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Right" Foreground="#1E293B"/>
+                    <Viewbox DockPanel.Dock="Right"
+                             Stretch="Uniform"
+                             StretchDirection="DownOnly"
+                             MaxHeight="20"
+                             Margin="10,0,0,0"
+                             VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                   FontWeight="Bold"
+                                   FontSize="11.5"
+                                   Foreground="#1E293B"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="None"/>
+                    </Viewbox>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="SUMA"
+                               FontWeight="Bold"
+                               FontSize="11.5"
+                               Foreground="#1E293B"
+                               VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
 
