@@ -14,17 +14,21 @@ namespace HomeBudget.Components
     {
         private static readonly CultureInfo PlCulture = new("pl-PL");
 
-        private static readonly Brush IncomeBrush = CreateFrozenBrush("#1D9A8E");
-        private static readonly Brush IncomeHoverBrush = CreateFrozenBrush("#147D73");
-        private static readonly Brush ExpenseBrush = CreateFrozenBrush("#7C5CBF");
-        private static readonly Brush ExpenseHoverBrush = CreateFrozenBrush("#6342A8");
-        private static readonly Brush GridLineBrush = CreateFrozenBrush("#E2E8F0");
-        private static readonly Brush BaselineBrush = CreateFrozenBrush("#CBD5E1");
-        private static readonly Brush AxisTextBrush = CreateFrozenBrush("#64748B");
-        private static readonly Brush ValueTextBrush = CreateFrozenBrush("#1E293B");
-        private static readonly Brush HoverBandBrush = CreateFrozenBrush("#146366F1");
-        private static readonly Brush PositiveBrush = CreateFrozenBrush("#15803D");
-        private static readonly Brush NegativeBrush = CreateFrozenBrush("#DC2626");
+        private static Brush IncomeBrush => GetThemeBrush("ChartIncomeBrush", "#1D9A8E");
+        private static Brush IncomeHoverBrush => CreateFrozenBrush(ThemeManager.IsDarkTheme ? "#5EEAD4" : "#147D73");
+        private static Brush ExpenseBrush => GetThemeBrush("ChartExpenseBrush", "#7C5CBF");
+        private static Brush ExpenseHoverBrush => CreateFrozenBrush(ThemeManager.IsDarkTheme ? "#C4B5FD" : "#6342A8");
+        private static Brush GridLineBrush => GetThemeBrush("BorderSubtleBrush", "#E2E8F0");
+        private static Brush BaselineBrush => GetThemeBrush("BorderBrush", "#CBD5E1");
+        private static Brush AxisTextBrush => GetThemeBrush("TextMutedBrush", "#64748B");
+        private static Brush ValueTextBrush => GetThemeBrush("TextPrimaryBrush", "#1E293B");
+        private static Brush SurfaceBgBrush => GetThemeBrush("SurfaceBrush", "#FFFFFF");
+        private static Brush HoverBandBrush => CreateFrozenBrush(ThemeManager.IsDarkTheme ? "#22A78BFA" : "#146366F1");
+        private static Brush PositiveBrush => GetThemeBrush("IncomeTextBrush", "#15803D");
+        private static Brush NegativeBrush => GetThemeBrush("DangerTextBrush", "#DC2626");
+
+        private static Brush GetThemeBrush(string key, string fallbackHex) =>
+            Application.Current?.TryFindResource(key) as Brush ?? CreateFrozenBrush(fallbackHex);
 
         public static readonly DependencyProperty ItemsSourceProperty =
             DependencyProperty.Register(
@@ -81,7 +85,17 @@ namespace HomeBudget.Components
         public BarChartControl()
         {
             InitializeComponent();
-            Loaded += (_, _) => RenderChart();
+            Loaded += (_, _) =>
+            {
+                ThemeManager.ThemeChanged += OnThemeChanged;
+                RenderChart();
+            };
+            Unloaded += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+        }
+
+        private void OnThemeChanged(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(RenderChart);
         }
 
         private static SolidColorBrush CreateFrozenBrush(string hex)
@@ -137,24 +151,34 @@ namespace HomeBudget.Components
             bool isEmpty = maxVal <= 0m;
             EmptyStatePanel.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
 
-            const double leftMargin = 74.0;
+            double axisMax = isEmpty ? 100.0 : ComputeNiceAxisMax((double)maxVal);
+            const int tickCount = 4;
+
+            // Dynamiczna szerokość osi Y, aby pełne kwoty nigdy nie były ucinane
+            var yLabels = new string[tickCount + 1];
+            double maxYLabelWidth = 54.0;
+            for (int i = 0; i <= tickCount; i++)
+            {
+                double fraction = (double)i / tickCount;
+                yLabels[i] = FormatAxisValue(axisMax * fraction);
+                double measured = MeasureTextWidth(yLabels[i], 10.5, FontWeights.Normal);
+                if (measured > maxYLabelWidth) maxYLabelWidth = measured;
+            }
+
+            double leftMargin = Math.Min(totalWidth * 0.42, Math.Ceiling(maxYLabelWidth) + 14.0);
             const double rightMargin = 14.0;
-            double topMargin = ShowValueLabels ? 26.0 : 14.0;
+            double topMargin = ShowValueLabels ? 28.0 : 14.0;
             const double bottomMargin = 32.0;
 
             double plotWidth = totalWidth - leftMargin - rightMargin;
             double plotHeight = totalHeight - topMargin - bottomMargin;
             if (plotWidth < 20 || plotHeight < 20) return;
 
-            double axisMax = isEmpty ? 100.0 : ComputeNiceAxisMax((double)maxVal);
-            const int tickCount = 4;
-
             // Siatka pozioma i etykiety osi Y
             for (int i = 0; i <= tickCount; i++)
             {
                 double fraction = (double)i / tickCount;
                 double y = topMargin + plotHeight - (fraction * plotHeight);
-                double tickValue = axisMax * fraction;
 
                 var line = new Line
                 {
@@ -173,11 +197,12 @@ namespace HomeBudget.Components
 
                 var yLabel = new TextBlock
                 {
-                    Text = FormatAxisValue(tickValue),
+                    Text = yLabels[i],
                     FontSize = 10.5,
                     Foreground = AxisTextBrush,
                     TextAlignment = TextAlignment.Right,
-                    Width = leftMargin - 10
+                    TextWrapping = TextWrapping.NoWrap,
+                    Width = Math.Max(10.0, leftMargin - 10.0)
                 };
                 Canvas.SetLeft(yLabel, 0);
                 Canvas.SetTop(yLabel, y - 7.5);
@@ -214,6 +239,7 @@ namespace HomeBudget.Components
                 label: "Przychody",
                 value: entry.Income,
                 centerX: leftMargin + slotWidth * 0.5,
+                slotWidth: slotWidth,
                 barWidth: barWidth,
                 baselineY: baselineY,
                 plotHeight: plotHeight,
@@ -226,6 +252,7 @@ namespace HomeBudget.Components
                 label: "Wydatki",
                 value: entry.Expenses,
                 centerX: leftMargin + slotWidth * 1.5,
+                slotWidth: slotWidth,
                 barWidth: barWidth,
                 baselineY: baselineY,
                 plotHeight: plotHeight,
@@ -239,6 +266,7 @@ namespace HomeBudget.Components
             string label,
             decimal value,
             double centerX,
+            double slotWidth,
             double barWidth,
             double baselineY,
             double plotHeight,
@@ -271,18 +299,28 @@ namespace HomeBudget.Components
 
             if (ShowValueLabels)
             {
-                var valueText = new TextBlock
+                double maxLabelWidth = Math.Max(40.0, slotWidth - 6.0);
+                string fullMoneyText = $"{value.ToString("N2", PlCulture)} zł";
+                var valueBox = new Viewbox
                 {
-                    Text = FormatCompactMoney(value),
-                    FontSize = 11,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = ValueTextBrush,
-                    TextAlignment = TextAlignment.Center,
-                    Width = Math.Max(barWidth + 36, 96)
+                    Stretch = Stretch.Uniform,
+                    StretchDirection = StretchDirection.DownOnly,
+                    MaxWidth = maxLabelWidth,
+                    MaxHeight = 20.0,
+                    Width = maxLabelWidth,
+                    Child = new TextBlock
+                    {
+                        Text = fullMoneyText,
+                        FontSize = 11,
+                        FontWeight = FontWeights.SemiBold,
+                        Foreground = ValueTextBrush,
+                        TextAlignment = TextAlignment.Center,
+                        TextWrapping = TextWrapping.NoWrap
+                    }
                 };
-                Canvas.SetLeft(valueText, centerX - (valueText.Width / 2.0));
-                Canvas.SetTop(valueText, baselineY - barHeight - 18);
-                ChartCanvas.Children.Add(valueText);
+                Canvas.SetLeft(valueBox, centerX - (maxLabelWidth / 2.0));
+                Canvas.SetTop(valueBox, Math.Max(0.0, baselineY - barHeight - 20.0));
+                ChartCanvas.Children.Add(valueBox);
             }
 
             var xLabel = new TextBlock
@@ -447,19 +485,24 @@ namespace HomeBudget.Components
             return step * 4.0;
         }
 
+        private double MeasureTextWidth(string text, double fontSize, FontWeight fontWeight)
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var formatted = new FormattedText(
+                text,
+                PlCulture,
+                FlowDirection.LeftToRight,
+                new Typeface(FontFamily, FontStyle, fontWeight, FontStretch),
+                fontSize,
+                Brushes.Black,
+                dpi.PixelsPerDip);
+            return formatted.Width;
+        }
+
         private static string FormatAxisValue(double value)
         {
             if (value <= 0.001) return "0 zł";
-            if (value >= 1_000_000.0) return $"{value / 1_000_000.0:0.##} mln";
-            if (value >= 10_000.0) return $"{value / 1_000.0:0.#} tys.";
-            return $"{value:N0} zł";
-        }
-
-        private static string FormatCompactMoney(decimal value)
-        {
-            if (value >= 1_000_000m) return $"{value / 1_000_000m:0.##} mln zł";
-            if (value >= 100_000m) return $"{value / 1_000m:0.#} tys. zł";
-            return $"{value:N2} zł";
+            return $"{value.ToString("N0", PlCulture)} zł";
         }
 
         private static ToolTip BuildTooltip(BarChartEntry entry)
@@ -498,7 +541,7 @@ namespace HomeBudget.Components
             return new ToolTip
             {
                 Content = stack,
-                Background = Brushes.White,
+                Background = SurfaceBgBrush,
                 BorderBrush = BaselineBrush,
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(10, 8, 10, 8)

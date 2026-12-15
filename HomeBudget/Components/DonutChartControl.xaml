@@ -10,11 +10,11 @@
 
         <Grid Width="156" Height="156" Grid.Row="0">
             <!-- Pierścień tła (pozostały budżet) -->
-            <Ellipse Stroke="#E2E8F0" StrokeThickness="20"/>
+            <Ellipse Stroke="{DynamicResource DonutTrackBrush}" StrokeThickness="20"/>
 
             <!-- Łuk wydatków -->
             <Path x:Name="SpentArc"
-                  Stroke="#7C5CBF"
+                  Stroke="{DynamicResource ChartExpenseBrush}"
                   StrokeThickness="20"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"/>
@@ -25,21 +25,21 @@
                            Text="0%"
                            FontSize="22"
                            FontWeight="Bold"
-                           Foreground="#1E293B"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="budżetu"
                            FontSize="11.5"
-                           Foreground="#64748B"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            HorizontalAlignment="Center"/>
             </StackPanel>
         </Grid>
 
         <!-- Legenda -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
-            <Ellipse Width="10" Height="10" Fill="#7C5CBF" Margin="0,0,5,0"/>
-            <TextBlock Text="Wydatki" FontSize="11.5" Foreground="#475569" Margin="0,0,14,0"/>
-            <Ellipse Width="10" Height="10" Fill="#E2E8F0" Margin="0,0,5,0"/>
-            <TextBlock Text="Pozostało" FontSize="11.5" Foreground="#475569"/>
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource ChartExpenseBrush}" Margin="0,0,5,0"/>
+            <TextBlock Text="Wydatki" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,14,0"/>
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource DonutTrackBrush}" Margin="0,0,5,0"/>
+            <TextBlock Text="Pozostało" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
         </StackPanel>
     </Grid>
 </UserControl>

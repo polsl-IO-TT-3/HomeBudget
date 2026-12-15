@@ -3,13 +3,26 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:components="clr-namespace:HomeBudget.Components"
       Title="Budżet domowy"
-      Background="#F8FAFC">
-    <Grid Margin="40">
+      Background="{DynamicResource AppBackgroundBrush}">
+    <Grid Margin="40,20,40,30">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
+
+        <Button x:Name="ThemeToggleButton"
+                Grid.Row="0"
+                Content="☀️ Dzienny"
+                Click="ThemeToggle_Click"
+                Style="{StaticResource SecondaryButtonStyle}"
+                Height="32"
+                HorizontalAlignment="Right"
+                Margin="0,0,0,8"
+                ToolTip="Przełącz tryb dzienny / nocny"/>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel Width="448"
                         HorizontalAlignment="Center"
@@ -17,12 +30,12 @@
                 <TextBlock Text="Wybierz gospodarstwo domowe"
                            FontSize="24"
                            FontWeight="Bold"
-                           Foreground="#0F172A"
+                           Foreground="{DynamicResource TextHeadingBrush}"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,6"/>
                 <TextBlock Text="Zaloguj się do gospodarstwa domowego, aby zarządzać budżetem"
                            FontSize="13"
-                           Foreground="#64748B"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,22"/>
 
@@ -45,21 +58,21 @@
                                    FontWeight="Light"
                                    VerticalAlignment="Center"
                                    Margin="6,-3,16,0"
-                                   Foreground="#1E293B"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="Dodaj gospodarstwo"
                                    FontSize="15"
                                    VerticalAlignment="Center"
-                                   Foreground="#334155"/>
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </Button>
             </StackPanel>
         </ScrollViewer>
-        <TextBlock Grid.Row="1"
+        <TextBlock Grid.Row="2"
            Text="Program stworzony na potrzeby projektu IO"
            HorizontalAlignment="Center"
            VerticalAlignment="Bottom"
            FontSize="11.5"
-           Foreground="#64748B"
+           Foreground="{DynamicResource TextMutedBrush}"
            Margin="0,14,0,0"/>
 
     </Grid>

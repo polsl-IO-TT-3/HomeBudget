@@ -331,6 +331,7 @@ namespace HomeBudget
     {
         public string? KatalogBazyDanych { get; set; }
         public string? SciezkaBazyDanych { get; set; }
+        public string? TrybMotywu { get; set; }
     }
 
     public static class BazaDanych
@@ -397,7 +398,21 @@ namespace HomeBudget
         private static void ZapiszKonfiguracjeKatalogu(string katalog)
         {
             Directory.CreateDirectory(KatalogDomyslny);
-            var cfg = new KonfiguracjaAplikacji { KatalogBazyDanych = katalog };
+            KonfiguracjaAplikacji cfg = new();
+            if (File.Exists(SciezkaKonfiguracji))
+            {
+                try
+                {
+                    cfg = JsonSerializer.Deserialize<KonfiguracjaAplikacji>(File.ReadAllText(SciezkaKonfiguracji))
+                          ?? new KonfiguracjaAplikacji();
+                }
+                catch
+                {
+                    cfg = new KonfiguracjaAplikacji();
+                }
+            }
+            cfg.KatalogBazyDanych = katalog;
+            cfg.SciezkaBazyDanych = null;
             string json = JsonSerializer.Serialize(cfg, PrettyJsonOptions);
             File.WriteAllText(SciezkaKonfiguracji, json);
         }

@@ -5,7 +5,7 @@
         SizeToContent="Height" Width="360"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="White">
+        Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -19,14 +19,14 @@
                    Text="Usunąć gospodarstwo?"
                    FontSize="16"
                    FontWeight="Bold"
-                   Foreground="#DC2626"
+                   Foreground="{DynamicResource DangerTextBrush}"
                    HorizontalAlignment="Center"
                    Margin="0,0,0,6"/>
 
         <TextBlock x:Name="OpisText"
                    Grid.Row="1"
                    FontSize="13"
-                   Foreground="#334155"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
                    Margin="0,0,0,14"/>
@@ -34,19 +34,19 @@
         <StackPanel x:Name="HasloPanel" Grid.Row="2">
             <TextBlock Text="Potwierdź hasłem:"
                        FontSize="12"
-                       Foreground="#64748B"
+                       Foreground="{DynamicResource TextMutedBrush}"
                        Margin="0,0,0,4"/>
             <PasswordBox x:Name="HasloBox"
                          Height="32"
                          VerticalContentAlignment="Center"
                          Padding="8,0"
-                         BorderBrush="#334155"
+                         BorderBrush="{DynamicResource BorderStrongBrush}"
                          BorderThickness="1.2"/>
         </StackPanel>
 
         <TextBlock x:Name="ErrorText"
            Grid.Row="3"
-           Foreground="#DC2626"
+           Foreground="{DynamicResource DangerTextBrush}"
            FontSize="12"
            TextWrapping="Wrap"
            Margin="0,8,0,14"/>

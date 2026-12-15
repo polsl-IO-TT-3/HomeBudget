@@ -2,7 +2,7 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Title="Edycja gospodarstwa"
-      Background="#F8FAFC">
+      Background="{DynamicResource AppBackgroundBrush}">
     <Grid Margin="36,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -16,13 +16,13 @@
                 <TextBlock Text="Edycja gospodarstwa"
                            FontSize="22"
                            FontWeight="Bold"
-                           Foreground="#0F172A"
+                           Foreground="{DynamicResource TextHeadingBrush}"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,16"/>
 
                 <!-- Edycja loga gospodarstwa -->
-                <Border Background="White"
-                        BorderBrush="#CBD5E1"
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
                         CornerRadius="10"
                         Padding="16,14"
@@ -33,7 +33,7 @@
                                     DockPanel.Dock="Left"
                                     Width="64" Height="64"
                                     CornerRadius="32"
-                                    BorderBrush="#1E293B"
+                                    BorderBrush="{DynamicResource BorderStrongBrush}"
                                     BorderThickness="1.6"
                                     Background="#EEF2FF"
                                     Margin="0,0,14,0">
@@ -57,7 +57,7 @@
                                 <TextBlock Text="Logo gospodarstwa"
                                            FontSize="14"
                                            FontWeight="Bold"
-                                           Foreground="#1E293B"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
                                            Margin="0,0,0,6"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button Content="🖼️ Wczytaj z pliku..."
@@ -77,10 +77,10 @@
                             </StackPanel>
                         </DockPanel>
 
-                        <TextBlock Text="Ikona loga (lub automatyczne inicjały):" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6"/>
+                        <TextBlock Text="Ikona loga (lub automatyczne inicjały):" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
                         <WrapPanel x:Name="LogoIconsPanel" Margin="0,0,0,10"/>
 
-                        <TextBlock Text="Kolor tła loga:" FontSize="12" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6"/>
+                        <TextBlock Text="Kolor tła loga:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
                         <WrapPanel x:Name="LogoColorsPanel"/>
                     </StackPanel>
                 </Border>
@@ -88,13 +88,13 @@
                 <TextBlock Text="Nazwa gospodarstwa"
                            FontSize="13.5"
                            FontWeight="SemiBold"
-                           Foreground="#1E293B"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
                            Margin="0,0,0,5"/>
                 <TextBox x:Name="NowaNazwaBox"
                          Height="34"
                          VerticalContentAlignment="Center"
                          Padding="8,0"
-                         BorderBrush="#1E293B"
+                         BorderBrush="{DynamicResource BorderStrongBrush}"
                          BorderThickness="1.3"
                          TextChanged="NowaNazwaBox_TextChanged"
                          ToolTip="Wpisz nową nazwę gospodarstwa"
@@ -105,13 +105,13 @@
                     <TextBlock Text="Obecne hasło (wymagane do zapisania zmian)"
                                FontSize="13"
                                FontWeight="SemiBold"
-                               Foreground="#1E293B"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                Margin="0,0,0,5"/>
                     <PasswordBox x:Name="StareHasloBox"
                                  Height="34"
                                  VerticalContentAlignment="Center"
                                  Padding="8,0"
-                                 BorderBrush="#1E293B"
+                                 BorderBrush="{DynamicResource BorderStrongBrush}"
                                  ToolTip="Wpisz obecne hasło"
                                  BorderThickness="1.3"/>
                 </StackPanel>
@@ -121,27 +121,27 @@
                           Header="Zmień hasło"
                           FontSize="13.5"
                           FontWeight="SemiBold"
-                          Foreground="#1E293B"
+                          Foreground="{DynamicResource TextPrimaryBrush}"
                           Margin="0,0,0,10"
                           ToolTip="Rozwiń sekcję zmiany hasła">
                     <StackPanel Margin="0,8,0,0">
                         <TextBlock Text="Nowe hasło"
                                    FontSize="12.5"
                                    FontWeight="Normal"
-                                   Foreground="#64748B"
+                                   Foreground="{DynamicResource TextMutedBrush}"
                                    Margin="0,0,0,4"/>
                         <PasswordBox x:Name="NoweHasloBox"
                                      Height="34"
                                      VerticalContentAlignment="Center"
                                      Padding="8,0"
-                                     BorderBrush="#1E293B"
+                                     BorderBrush="{DynamicResource BorderStrongBrush}"
                                      ToolTip="Wpisz nowe hasło"
                                      BorderThickness="1.3"/>
                     </StackPanel>
                 </Expander>
 
                 <TextBlock x:Name="ErrorText"
-                           Foreground="#DC2626"
+                           Foreground="{DynamicResource DangerTextBrush}"
                            FontSize="12.5"
                            TextWrapping="Wrap"
                            MinHeight="20"/>

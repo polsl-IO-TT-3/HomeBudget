@@ -3,20 +3,35 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border Style="{StaticResource DashboardCardStyle}">
         <DockPanel>
-            <Border DockPanel.Dock="Top" Background="#D8CEF0" Padding="8,6">
+            <Border DockPanel.Dock="Top" Background="{DynamicResource KpiHeaderBgBrush}" Padding="8,6">
                 <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
                            FontSize="11.5"
                            FontWeight="Bold"
-                           Foreground="#3B2F63"
+                           Foreground="{DynamicResource KpiHeaderFgBrush}"
                            HorizontalAlignment="Center"/>
             </Border>
-            <TextBlock Text="{Binding ValueText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       Foreground="{Binding ValueBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Margin="8,14"/>
+            <Viewbox Stretch="Uniform"
+                     StretchDirection="DownOnly"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     Margin="10,12">
+                <TextBlock Text="{Binding ValueText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           TextWrapping="NoWrap"
+                           TextTrimming="None">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{Binding ValueBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ValueBrush, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Null}">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Viewbox>
         </DockPanel>
     </Border>
 </UserControl>

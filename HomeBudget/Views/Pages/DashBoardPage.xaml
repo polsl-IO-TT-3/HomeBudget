@@ -2,12 +2,12 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Title="Dashboard"
-      Background="#F8FAFC">
+      Background="{DynamicResource AppBackgroundBrush}">
     <Page.Resources>
         <!-- Nowoczesny styl TabControl — zakładki osadzone bezpośrednio na górnej krawędzi karty -->
         <Style x:Key="ModernTabControlStyle" TargetType="TabControl">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -40,9 +40,9 @@
             </Setter>
         </Style>
 
-        <!-- Nowoczesny styl pojedynczej zakładki (jak na wzorze: miękka lawenda + fioletowy pasek na dole) -->
+        <!-- Nowoczesny styl pojedynczej zakładki -->
         <Style x:Key="ModernTabItemStyle" TargetType="TabItem">
-            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="Margin" Value="0,0,4,0"/>
             <Setter Property="Template">
@@ -63,7 +63,7 @@
                                 <Border x:Name="ActiveUnderline"
                                         Height="3"
                                         CornerRadius="1.5"
-                                        Background="#6B4FB8"
+                                        Background="{DynamicResource AccentBrush}"
                                         VerticalAlignment="Bottom"
                                         Margin="-12,0,-12,-10"
                                         Visibility="Collapsed"/>
@@ -71,14 +71,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="TabPill" Property="Background" Value="#F5F3FA"/>
-                                <Setter Property="Foreground" Value="#4C3782"/>
+                                <Setter TargetName="TabPill" Property="Background" Value="{DynamicResource TabHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TabActiveTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabPill" Property="Background" Value="#EFEBF8"/>
+                                <Setter TargetName="TabPill" Property="Background" Value="{DynamicResource TabSelectedBrush}"/>
                                 <Setter TargetName="ActiveUnderline" Property="Visibility" Value="Visible"/>
                                 <Setter TargetName="ContentSite" Property="TextElement.FontWeight" Value="SemiBold"/>
-                                <Setter Property="Foreground" Value="#4C3782"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TabActiveTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -86,28 +86,34 @@
             </Setter>
         </Style>
 
-        <!-- Styl okrągłego przycisku z logiem gospodarstwa (zmień gospodarstwo / wyloguj) -->
-        <Style x:Key="HouseholdLogoCircleButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="38"/>
+        <!-- Styl przycisku wylogowania z okrągłym logiem gospodarstwa i czytelnym napisem „Wyloguj” -->
+        <Style x:Key="LogoutLogoPillButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderMutedBrush}"/>
+            <Setter Property="BorderThickness" Value="1.3"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="OuterRing"
-                                CornerRadius="19"
-                                BorderBrush="#1E293B"
-                                BorderThickness="1.6"
-                                Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                        <Border x:Name="PillBorder"
+                                CornerRadius="18"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}"
+                                Padding="4,3,13,3"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="OuterRing" Property="BorderBrush" Value="#4F46E5"/>
-                                <Setter TargetName="OuterRing" Property="BorderThickness" Value="2.2"/>
+                                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource TabHoverBrush}"/>
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TabActiveTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="OuterRing" Property="Opacity" Value="0.85"/>
+                                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource TabSelectedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -120,6 +126,12 @@
         <!-- Górny pasek nawigacji -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Content="{Binding QuickThemeButtonLabel}"
+                        Command="{Binding ToggleThemeCommand}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Height="32"
+                        Margin="0,0,8,0"
+                        ToolTip="Przełącz tryb dzienny / nocny"/>
                 <Button Content="💸 Dodaj wydatek"
                         Click="OpenAddExpense_Click"
                         Style="{StaticResource PrimaryButtonStyle}"
@@ -139,30 +151,43 @@
                         Margin="0,0,12,0"
                         ToolTip="Zapisz kopię zapasową gospodarstwa do pliku JSON"/>
                 <Button Command="{Binding LogoutCommand}"
-                        Style="{StaticResource HouseholdLogoCircleButtonStyle}"
-                        Background="{Binding LoggedInWorkspace.LogoKolor}"
-                        ToolTip="Zmień gospodarstwo / Wyloguj">
-                    <Grid>
-                        <TextBlock Text="{Binding LoggedInWorkspace.LogoTekst}"
-                                   Foreground="{Binding LoggedInWorkspace.LogoTekstKolor}"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
+                        Style="{StaticResource LogoutLogoPillButtonStyle}"
+                        ToolTip="Wyloguj się i wróć do listy gospodarstw">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="28"
+                                Height="28"
+                                CornerRadius="14"
+                                BorderBrush="{DynamicResource BorderStrongBrush}"
+                                BorderThickness="1.2"
+                                Background="{Binding LoggedInWorkspace.LogoKolor}"
+                                Margin="0,0,8,0">
+                            <Grid>
+                                <TextBlock Text="{Binding LoggedInWorkspace.LogoTekst}"
+                                           Foreground="{Binding LoggedInWorkspace.LogoTekstKolor}"
+                                           FontSize="12.5"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                <Ellipse Visibility="{Binding LoggedInWorkspace.MaObrazekLogo, Converter={StaticResource BoolToVis}}">
+                                    <Ellipse.Fill>
+                                        <ImageBrush ImageSource="{Binding LoggedInWorkspace.LogoObrazekSource}" Stretch="UniformToFill"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Wyloguj"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center"/>
-                        <Ellipse Visibility="{Binding LoggedInWorkspace.MaObrazekLogo, Converter={StaticResource BoolToVis}}">
-                            <Ellipse.Fill>
-                                <ImageBrush ImageSource="{Binding LoggedInWorkspace.LogoObrazekSource}" Stretch="UniformToFill"/>
-                            </Ellipse.Fill>
-                        </Ellipse>
-                    </Grid>
+                    </StackPanel>
                 </Button>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="🏠 Gospodarstwo: " Foreground="#64748B" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Text="🏠 Gospodarstwo: " Foreground="{DynamicResource TextMutedBrush}" FontSize="13" VerticalAlignment="Center"/>
                 <TextBlock Text="{Binding LoggedInWorkspace.Nazwa}"
                            FontWeight="Bold"
-                           Foreground="#1E293B"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
                            FontSize="13.5"
                            TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center"/>
@@ -190,10 +215,10 @@
                                             Command="{Binding DataContext.MarkReminderPaidCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}"
                                             Visibility="{Binding CanMarkAsPaid, Converter={StaticResource BoolToVis}}"
-                                            Background="White"
-                                            BorderBrush="#94A3B8"
+                                            Background="{DynamicResource SurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderMutedBrush}"
                                             BorderThickness="1"
-                                            Foreground="#1E293B"
+                                            Foreground="{DynamicResource TextPrimaryBrush}"
                                             FontSize="11"
                                             FontWeight="SemiBold"
                                             Padding="8,2"
@@ -228,7 +253,7 @@
 
         <!-- Dolny pasek statusu -->
         <StatusBar DockPanel.Dock="Bottom" Background="Transparent" Margin="0,6,0,0">
-            <StatusBarItem Content="{Binding StatusMessage}" Foreground="#64748B" FontSize="11.5"/>
+            <StatusBarItem Content="{Binding StatusMessage}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5"/>
         </StatusBar>
 
         <!-- Nowoczesny pasek zakładek — każda zakładka jako osobny plik Page -->

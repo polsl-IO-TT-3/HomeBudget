@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:components="clr-namespace:HomeBudget.Components"
       Title="Transakcje"
-      Background="White">
+      Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -24,7 +24,7 @@
                             Width="34" Height="34" Padding="0" Margin="0,0,8,0"
                             ToolTip="Poprzedni miesiąc">
                         <Path Data="M 6,0 L 0,6 L 6,12"
-                              Stroke="#1E293B"
+                              Stroke="{DynamicResource TextPrimaryBrush}"
                               StrokeThickness="2.2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
@@ -38,7 +38,7 @@
                                FontSize="20"
                                FontStyle="Italic"
                                FontWeight="SemiBold"
-                               Foreground="#1E293B"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                VerticalAlignment="Center"/>
 
                     <Button Command="{Binding NextMonthCommand}"
@@ -46,14 +46,14 @@
                             Width="34" Height="34" Padding="0" Margin="8,0,0,0"
                             ToolTip="Następny miesiąc">
                         <Path Data="M 0,0 L 6,6 L 0,12"
-                              Stroke="#1E293B"
+                              Stroke="{DynamicResource TextPrimaryBrush}"
                               StrokeThickness="2.2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               StrokeLineJoin="Round"/>
                     </Button>
                 </StackPanel>
-                <TextBlock Text="{Binding PeriodRangeText}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                <TextBlock Text="{Binding PeriodRangeText}" FontSize="11" Foreground="{DynamicResource TextSubtleBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
             </StackPanel>
 
             <UniformGrid Grid.Column="1" Columns="3" Margin="-5,0,-5,0">
@@ -62,12 +62,12 @@
                         Click="OpenAddExpense_Click"
                         ToolTip="Otwórz pop-up dodawania nowego wydatku (jednorazowego lub cyklicznego)">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="40" Height="40" CornerRadius="10" Background="#EDE9FE" Margin="0,0,10,0">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource IconTilePurpleBgBrush}" Margin="0,0,10,0">
                             <TextBlock Text="💸" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Dodaj wydatek" FontSize="13" FontWeight="Bold" Foreground="#1E293B"/>
-                            <TextBlock Text="Jednorazowy lub cykliczny" FontSize="11" Foreground="#64748B"/>
+                            <TextBlock Text="Dodaj wydatek" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Jednorazowy lub cykliczny" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                 </Button>
@@ -77,12 +77,12 @@
                         Click="OpenAddIncome_Click"
                         ToolTip="Otwórz pop-up dodawania przychodu (jednorazowego lub cyklicznego)">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="40" Height="40" CornerRadius="10" Background="#CCFBF1" Margin="0,0,10,0">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource IconTileTealBgBrush}" Margin="0,0,10,0">
                             <TextBlock Text="💰" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Dodaj przychód" FontSize="13" FontWeight="Bold" Foreground="#1E293B"/>
-                            <TextBlock Text="Jednorazowy lub cykliczny" FontSize="11" Foreground="#64748B"/>
+                            <TextBlock Text="Dodaj przychód" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Jednorazowy lub cykliczny" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                 </Button>
@@ -93,12 +93,12 @@
                         Click="OpenEditSelectedTransaction_Click"
                         ToolTip="Edytuj zaznaczoną w tabeli transakcję w pop-upie">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="40" Height="40" CornerRadius="10" Background="#DBEAFE" Margin="0,0,10,0">
-                            <TextBlock Text="✎" FontSize="19" FontWeight="Bold" Foreground="#1E293B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource IconTileBlueBgBrush}" Margin="0,0,10,0">
+                            <TextBlock Text="✎" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Edytuj zaznaczoną" FontSize="13" FontWeight="Bold" Foreground="#1E293B"/>
-                            <TextBlock Text="Zmień dane wybranego wpisu" FontSize="11" Foreground="#64748B"/>
+                            <TextBlock Text="Edytuj zaznaczoną" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Zmień dane wybranego wpisu" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                 </Button>
@@ -108,13 +108,13 @@
         <!-- WIERSZ 1: PEŁNOSZEROKOŚCIOWA TABELA TRANSAKCJI -->
         <components:DashboardSectionCard Grid.Row="1"
                                          Title="TRANSAKCJE W WYBRANYM MIESIĄCU"
-                                         HeaderBackground="#BBA8EB">
+                                         HeaderBackground="{DynamicResource CardHeaderPurpleBrush}">
             <DockPanel>
-                <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="10,6">
+                <Border DockPanel.Dock="Bottom" Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="10,6">
                     <DockPanel>
-                        <TextBlock Text="Wskazówka: zaznacz transakcję i kliknij „Edytuj zaznaczoną” powyżej (lub kliknij dwukrotnie wiersz)"
+                        <TextBlock Text="Wskazówka: kliknij dwukrotnie wiersz, aby edytować transakcję, albo zaznacz ją i naciśnij Del, aby usunąć"
                                    FontSize="11.5"
-                                   Foreground="#64748B"
+                                   Foreground="{DynamicResource TextMutedBrush}"
                                    VerticalAlignment="Center"/>
 
                         <Button Content="Usuń zaznaczoną"
@@ -123,7 +123,7 @@
                                 HorizontalAlignment="Right"
                                 Height="28"
                                 FontSize="11.5"
-                                ToolTip="Usuń wybraną transakcję z listy"/>
+                                ToolTip="Usuń wybraną transakcję z listy (klawisz Del)"/>
                     </DockPanel>
                 </Border>
 
@@ -136,28 +136,32 @@
                           CanUserDeleteRows="False"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
+                          HorizontalScrollBarVisibility="Disabled"
                           BorderThickness="0"
-                          Background="White"
+                          Background="{DynamicResource SurfaceBrush}"
                           RowHeight="36"
+                          PreviewKeyDown="TransactionsGrid_PreviewKeyDown"
                           MouseDoubleClick="TransactionsGrid_MouseDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="Auto" MinWidth="112"/>
-                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="180"/>
-                        <DataGridTextColumn Header="OPIS / TYTUŁ" Binding="{Binding Title}" Width="*"/>
-                        <DataGridTextColumn Header="OD KOGO / UŻYTKOWNIK" Binding="{Binding ProfileDisplayName}" Width="160"/>
-                        <DataGridTextColumn Header="CYKLICZNA" Binding="{Binding RecurrenceColumnText}" Width="Auto" MinWidth="112"/>
-                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="120">
+                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="Auto" MinWidth="92"/>
+                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="1.1*" MinWidth="85" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="OPIS / TYTUŁ" Binding="{Binding Title}" Width="1.5*" MinWidth="85" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="OD KOGO / UŻYTKOWNIK" Binding="{Binding ProfileDisplayName}" Width="0.95*" MinWidth="85" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
+                        <DataGridTextColumn Header="CYKLICZNA" Binding="{Binding RecurrenceColumnText}" Width="Auto" MinWidth="96"/>
+                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="105">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding SignedAmountText}"
                                                VerticalAlignment="Center"
-                                               FontWeight="SemiBold">
+                                               FontWeight="SemiBold"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="None">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="#1E293B"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsIncome}" Value="True">
-                                                        <Setter Property="Foreground" Value="#15803D"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource IncomeTextBrush}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>

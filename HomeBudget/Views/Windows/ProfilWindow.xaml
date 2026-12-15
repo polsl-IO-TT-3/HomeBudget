@@ -5,7 +5,7 @@
         SizeToContent="Height" Width="430"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="White">
+        Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -33,34 +33,34 @@
                            Text="Dodaj członka gospodarstwa"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="#1E293B"/>
+                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                 <TextBlock Text="Osoba będzie dostępna przy wyborze wykonawcy transakcji"
                            FontSize="12"
-                           Foreground="#64748B"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            Margin="0,2,0,0"/>
             </StackPanel>
         </StackPanel>
 
         <!-- Formularz -->
         <StackPanel Grid.Row="1">
-            <TextBlock Text="Imię / nazwa osoby:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Imię / nazwa osoby:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <TextBox x:Name="NazwaBox"
                      Height="32"
                      VerticalContentAlignment="Center"
                      Padding="8,0"
-                     BorderBrush="#94A3B8"
+                     BorderBrush="{DynamicResource BorderMutedBrush}"
                      BorderThickness="1.2"
                      TextChanged="NazwaBox_TextChanged"
                      Margin="0,4,0,12"/>
 
-            <TextBlock Text="Kolor awatara:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Kolor awatara:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <WrapPanel x:Name="ColorsPanel" Margin="0,6,0,12"/>
 
-            <TextBlock Text="Awatar / ikonka (lub automatyczne inicjały):" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Awatar / ikonka (lub automatyczne inicjały):" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <WrapPanel x:Name="IconsPanel" Margin="0,6,0,8"/>
 
             <TextBlock x:Name="ErrorText"
-                       Foreground="#DC2626"
+                       Foreground="{DynamicResource DangerTextBrush}"
                        FontSize="12"
                        FontWeight="SemiBold"
                        TextWrapping="Wrap"

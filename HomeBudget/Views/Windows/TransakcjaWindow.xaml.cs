@@ -134,9 +134,43 @@ namespace HomeBudget
 
             Loaded += (s, e) =>
             {
+                AdjustWindowWidthToAmount();
                 TitleBox.Focus();
                 TitleBox.SelectAll();
             };
+        }
+
+        private void AmountBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            AdjustWindowWidthToAmount();
+        }
+
+        private void AdjustWindowWidthToAmount()
+        {
+            if (AmountBox == null || !IsLoaded) return;
+
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var formatted = new FormattedText(
+                AmountBox.Text ?? string.Empty,
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                new Typeface(AmountBox.FontFamily, AmountBox.FontStyle, AmountBox.FontWeight, AmountBox.FontStretch),
+                AmountBox.FontSize,
+                Brushes.Black,
+                dpi.PixelsPerDip);
+
+            // AmountBox zajmuje połowę szerokości formularza (Grid 2 kolumny + odstęp 14 + marginesy 48)
+            double neededBoxWidth = formatted.Width + 32.0;
+            double desiredWindowWidth = Math.Max(MinWidth, (neededBoxWidth * 2.0) + 74.0);
+            var workArea = SystemParameters.WorkArea;
+            desiredWindowWidth = Math.Min(desiredWindowWidth, Math.Max(MinWidth, workArea.Width - 40.0));
+
+            if (Math.Abs(Width - desiredWindowWidth) > 2.0)
+            {
+                double delta = desiredWindowWidth - Width;
+                Width = desiredWindowWidth;
+                Left = Math.Clamp(Left - (delta / 2.0), workArea.Left + 12.0, Math.Max(workArea.Left + 12.0, workArea.Right - Width - 12.0));
+            }
         }
 
         private void ScopeRadio_Changed(object sender, RoutedEventArgs e)
@@ -159,6 +193,13 @@ namespace HomeBudget
             CategoriesWrapPanel.Children.Clear();
             var matchingCategories = _api.GetCategoriesByType(_gospodarstwo, _typTransakcji);
 
+            Brush surfaceBrush = TryFindResource("SurfaceBrush") as Brush ?? Brushes.White;
+            Brush selectedBgBrush = TryFindResource("TabSelectedBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFF6FF"));
+            Brush selectedBorderBrush = TryFindResource("AccentBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
+            Brush normalBorderBrush = TryFindResource("BorderBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"));
+            Brush textBrush = TryFindResource("TextPrimaryBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
+            Brush mutedBrush = TryFindResource("TextMutedBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B"));
+
             if (matchingCategories.Count == 0)
             {
                 CategoriesWrapPanel.Children.Add(new TextBlock
@@ -167,7 +208,7 @@ namespace HomeBudget
                         ? "Brak kategorii przychodów — utwórz ją najpierw w zakładce Kategorie."
                         : "Brak kategorii wydatków — utwórz ją najpierw w zakładce Kategorie.",
                     FontSize = 12,
-                    Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B")),
+                    Foreground = mutedBrush,
                     Margin = new Thickness(4, 6, 4, 10)
                 });
                 return;
@@ -179,12 +220,8 @@ namespace HomeBudget
 
                 var tile = new Border
                 {
-                    Background = isSelected
-                        ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFF6FF"))
-                        : Brushes.White,
-                    BorderBrush = isSelected
-                        ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"))
-                        : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1")),
+                    Background = isSelected ? selectedBgBrush : surfaceBrush,
+                    BorderBrush = isSelected ? selectedBorderBrush : normalBorderBrush,
                     BorderThickness = new Thickness(isSelected ? 1.8 : 1),
                     CornerRadius = new CornerRadius(6),
                     Padding = new Thickness(10, 6, 10, 6),
@@ -205,7 +242,7 @@ namespace HomeBudget
                     Text = kat.Name,
                     FontSize = 12.5,
                     FontWeight = isSelected ? FontWeights.Bold : FontWeights.Normal,
-                    Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B")),
+                    Foreground = textBrush,
                     VerticalAlignment = VerticalAlignment.Center
                 });
 

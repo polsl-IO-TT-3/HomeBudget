@@ -53,7 +53,7 @@
             </Border>
 
             <!-- Dolny pasek SUMA (ukrywa się automatycznie, gdy TotalText jest pusty) -->
-            <Border DockPanel.Dock="Bottom" Background="#E2E8F0" Padding="10,6">
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterSurfaceBrush}" Padding="10,6">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Visible"/>
@@ -68,9 +68,25 @@
                     </Style>
                 </Border.Style>
                 <DockPanel>
-                    <TextBlock Text="SUMA" FontWeight="Bold" FontSize="11.5" Foreground="#1E293B"/>
-                    <TextBlock Text="{Binding TotalText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                               FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Right" Foreground="#1E293B"/>
+                    <Viewbox DockPanel.Dock="Right"
+                             Stretch="Uniform"
+                             StretchDirection="DownOnly"
+                             MaxHeight="20"
+                             Margin="10,0,0,0"
+                             VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                   FontWeight="Bold"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="None"/>
+                    </Viewbox>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="SUMA"
+                               FontWeight="Bold"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
 

@@ -83,6 +83,8 @@ namespace HomeBudget.Models
         public ICommand NextMonthCommand { get; }
         public ICommand PreviousChartPeriodCommand { get; }
         public ICommand NextChartPeriodCommand { get; }
+        public ICommand SelectYearlyChartCommand { get; }
+        public ICommand SelectMonthlyChartCommand { get; }
         public ICommand ExportBackupCommand { get; }
         public ICommand ImportBackupCommand { get; }
         public ICommand LogoutCommand { get; }
@@ -96,8 +98,18 @@ namespace HomeBudget.Models
         public ICommand OpenDatabaseFolderCommand { get; }
         public ICommand ResetDismissedRemindersCommand { get; }
         public ICommand ResetAlertColorsCommand { get; }
+        public ICommand ToggleThemeCommand { get; }
+        public ICommand SelectLightThemeCommand { get; }
+        public ICommand SelectDarkThemeCommand { get; }
+
+        public bool IsLightThemeMode => ThemeManager.CurrentMode == TrybMotywu.Jasny;
+        public bool IsDarkThemeMode => ThemeManager.CurrentMode == TrybMotywu.Ciemny;
+        public string QuickThemeButtonLabel => ThemeManager.GetQuickToggleLabel();
 
         public event EventHandler? SettingsReloaded;
+        public event EventHandler? AmountsChanged;
+
+        public string LongestAmountDisplayText { get; private set; } = "0,00 zł";
 
         // Ustawienia bazy danych i powiadomień (delegowane do IBudgetApi)
         public string DatabasePath => _api.DatabasePath;
@@ -417,6 +429,8 @@ namespace HomeBudget.Models
             NextMonthCommand = new RelayCommand(_ => ChangeMonth(1));
             PreviousChartPeriodCommand = new RelayCommand(_ => ChangeChartPeriod(-1));
             NextChartPeriodCommand = new RelayCommand(_ => ChangeChartPeriod(1));
+            SelectYearlyChartCommand = new RelayCommand(_ => IsChartYearlyMode = true);
+            SelectMonthlyChartCommand = new RelayCommand(_ => IsChartYearlyMode = false);
             ExportBackupCommand = new RelayCommand(_ => ExportJson());
             ImportBackupCommand = new RelayCommand(_ => ImportJson());
             LogoutCommand = new RelayCommand(_ => _navigateLogout());
@@ -428,6 +442,23 @@ namespace HomeBudget.Models
             OpenDatabaseFolderCommand = new RelayCommand(_ => OpenDatabaseFolder());
             ResetDismissedRemindersCommand = new RelayCommand(_ => ResetDismissedReminders());
             ResetAlertColorsCommand = new RelayCommand(_ => ResetAlertColors());
+            ToggleThemeCommand = new RelayCommand(_ =>
+            {
+                ThemeManager.ToggleTheme();
+                StatusMessage = $"Zmieniono motyw: {ThemeManager.GetQuickToggleLabel()}.";
+            });
+            SelectLightThemeCommand = new RelayCommand(_ =>
+            {
+                ThemeManager.SetMode(TrybMotywu.Jasny);
+                StatusMessage = "Motyw: Jasny (tryb dzienny).";
+            });
+            SelectDarkThemeCommand = new RelayCommand(_ =>
+            {
+                ThemeManager.SetMode(TrybMotywu.Ciemny);
+                StatusMessage = "Motyw: Ciemny (tryb nocny).";
+            });
+
+            ThemeManager.ThemeChanged += (_, _) => OnThemeChanged();
             DismissReminderCommand = new RelayCommand(param =>
             {
                 if (param is PrzypomnienieItem item)
@@ -525,7 +556,9 @@ namespace HomeBudget.Models
             ChartBalanceText = snapshot.Balance >= 0
                 ? $"+{snapshot.Balance:N2} zł"
                 : $"{snapshot.Balance:N2} zł";
-            ChartBalanceBrush = snapshot.Balance >= 0 ? "#15803D" : "#DC2626";
+            ChartBalanceBrush = snapshot.Balance >= 0
+                ? (ThemeManager.IsDarkTheme ? "#34D399" : "#15803D")
+                : (ThemeManager.IsDarkTheme ? "#F87171" : "#DC2626");
 
             ChartEntries = snapshot.Entries;
             ChartSummaryEntries = new List<BarChartEntry>
@@ -538,6 +571,45 @@ namespace HomeBudget.Models
                     Expenses = snapshot.TotalExpenses
                 }
             };
+
+            UpdateLongestAmountDisplayText();
+        }
+
+        private void UpdateLongestAmountDisplayText()
+        {
+            string longest = "0,00 zł";
+
+            void Consider(string? candidate)
+            {
+                if (!string.IsNullOrEmpty(candidate) && candidate.Length > longest.Length)
+                    longest = candidate;
+            }
+
+            Consider(TotalIncomeText);
+            Consider(TotalExpensesText);
+            Consider(RemainingBudgetText);
+            Consider(RecurringTotalText);
+            Consider(ChartTotalIncomeText);
+            Consider(ChartTotalExpensesText);
+            Consider(ChartBalanceText);
+
+            foreach (var tx in MonthlyTransactions)
+                Consider(tx.SignedAmountText);
+
+            foreach (var s in CategorySummaries)
+            {
+                Consider(s.PlannedLimitText);
+                Consider(s.ActualSpentText);
+            }
+
+            foreach (var s in IncomeCategorySummaries)
+                Consider(s.ActualSpentText);
+
+            foreach (var c in CategoryCards)
+                Consider(c.TotalAmountText);
+
+            LongestAmountDisplayText = longest;
+            AmountsChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnRecurringPaidChanged()
@@ -560,6 +632,12 @@ namespace HomeBudget.Models
             _api.SaveCategoriesVisibility(LoggedInWorkspace);
             RefreshDashboard();
             StatusMessage = "Zaktualizowano widoczność kategorii na Panelu podglądu.";
+        }
+
+        public void NotifyHouseholdUpdated()
+        {
+            OnPropertyChanged(nameof(CurrentHouseholdFilePath));
+            StatusMessage = $"Zaktualizowano dane gospodarstwa „{LoggedInWorkspace.Nazwa}”.";
         }
 
         private void UpdateCategoryTileSelectionStates()
@@ -835,6 +913,19 @@ namespace HomeBudget.Models
                 File.WriteAllText(dialog.FileName, json);
                 StatusMessage = $"Wyeksportowano dane do pliku {Path.GetFileName(dialog.FileName)}.";
             }
+        }
+
+        private void OnThemeChanged()
+        {
+            OnPropertyChanged(nameof(IsLightThemeMode));
+            OnPropertyChanged(nameof(IsDarkThemeMode));
+            OnPropertyChanged(nameof(QuickThemeButtonLabel));
+            OnPropertyChanged(nameof(CriticalBgHex));
+            OnPropertyChanged(nameof(CriticalTextHex));
+            OnPropertyChanged(nameof(WarningBgHex));
+            OnPropertyChanged(nameof(WarningTextHex));
+            RefreshChartData();
+            UpdateReminders();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
