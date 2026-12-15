@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using HomeBudget.Components;
@@ -10,12 +11,36 @@ namespace HomeBudget
     public partial class PanelPodgladuPage : Page
     {
         private readonly DashboardViewModel _viewModel;
+        private UniformGrid? _categoryCardsGrid;
 
         public PanelPodgladuPage(DashboardViewModel viewModel)
         {
             InitializeComponent();
             _viewModel = viewModel;
             DataContext = viewModel;
+        }
+
+        private void CategoryCardsGrid_Loaded(object sender, RoutedEventArgs e)
+        {
+            _categoryCardsGrid = sender as UniformGrid;
+            UpdateCategoryCardsColumns();
+        }
+
+        private void OverviewScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateCategoryCardsColumns();
+        }
+
+        private void UpdateCategoryCardsColumns()
+        {
+            if (_categoryCardsGrid == null || OverviewScrollViewer == null) return;
+
+            double width = OverviewScrollViewer.ActualWidth;
+            int targetColumns = width >= 1340 ? 3 : (width >= 760 ? 2 : 1);
+            if (_categoryCardsGrid.Columns != targetColumns)
+            {
+                _categoryCardsGrid.Columns = targetColumns;
+            }
         }
 
         private void OverviewScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)

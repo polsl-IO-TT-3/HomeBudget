@@ -59,9 +59,18 @@
 
             <!-- LEWA KOLUMNA: LISTA KAFELKÓW KATEGORII -->
             <components:DashboardSectionCard Grid.Column="0"
-                                             Title="KATEGORIE BUDŻETOWE (KLIKNIJ KAFELEK, ABY ZMIENIĆ LIMIT)"
+                                             Title="KATEGORIE BUDŻETOWE"
                                              HeaderBackground="#F49AB8">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="10,6">
+                        <TextBlock Text="Wskazówka: kliknij kafelek kategorii, aby zmienić jej limit (0 = brak limitu), widoczność lub wygląd po prawej stronie"
+                                   FontSize="11.5"
+                                   Foreground="#64748B"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
                     <ItemsControl ItemsSource="{Binding CategoryTiles}" VerticalAlignment="Top" Margin="-5,0">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -106,13 +115,14 @@
                                                    FontSize="11.5"
                                                    FontWeight="SemiBold"
                                                    Foreground="#334155"
-                                                   TextTrimming="CharacterEllipsis"/>
+                                                   TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
+                </DockPanel>
             </components:DashboardSectionCard>
 
             <!-- PRAWA KOLUMNA: ZMIANA LIMITU I EDYCJA WYBRANEJ KATEGORII -->
@@ -147,17 +157,17 @@
                                                FontWeight="Bold"
                                                Foreground="#1E293B"
                                                TextWrapping="Wrap"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                    <WrapPanel Margin="0,2,0,0">
                                         <TextBlock Text="{Binding SelectedCategoryAmountLabel}" FontSize="12" Foreground="#64748B"/>
-                                        <TextBlock Text="{Binding SelectedCategorySpentText}" FontSize="12" FontWeight="Bold" Foreground="#1E293B"/>
-                                    </StackPanel>
+                                        <TextBlock Text="{Binding SelectedCategorySpentText}" FontSize="12" FontWeight="Bold" Foreground="#1E293B" TextWrapping="NoWrap"/>
+                                    </WrapPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
                         <!-- Edycja limitu w zakładce (tylko dla kategorii wydatków) -->
                         <StackPanel Visibility="{Binding IsSelectedCategoryExpense, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Miesięczny limit wydatków (zł, 0 = brak limitu):"
+                            <TextBlock Text="Miesięczny limit wydatków [zł]:"
                                        FontSize="12.5"
                                        FontWeight="SemiBold"
                                        Foreground="#334155"/>
@@ -244,7 +254,7 @@
                                   Foreground="#1E293B"
                                   Margin="0,0,0,6"/>
 
-                        <CheckBox Content="Pokazuj jako osobny kafelek (z możliwością przeciągania)"
+                        <CheckBox Content="Pokazuj jako osobny kafelek"
                                   IsChecked="{Binding SelectedCategoryForLimit.ShowAsSeparateCard, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                   Click="CategoryVisibilityInline_Click"
                                   FontSize="12.5"
@@ -259,7 +269,7 @@
                                    Foreground="#334155"
                                    Margin="0,0,0,8"/>
 
-                        <Button Content="🎨 Edytuj kategorię (nazwa, ikona, kolor)"
+                        <Button Content="🎨 Edytuj kategorię"
                                 Click="EditSelectedCategory_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Height="34"

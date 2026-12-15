@@ -76,6 +76,15 @@ namespace HomeBudget
             OpenEditTransactionDialog(_viewModel.SelectedTransaction);
         }
 
+        private void TransactionsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Delete && _viewModel.SelectedTransaction != null)
+            {
+                _viewModel.DeleteSelectedTransaction();
+                e.Handled = true;
+            }
+        }
+
         private void TransactionsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (sender is DataGrid grid && grid.SelectedItem is WidokTransakcji widok)

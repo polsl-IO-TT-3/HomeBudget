@@ -4,9 +4,120 @@
       xmlns:components="clr-namespace:HomeBudget.Components"
       Title="Ustawienia"
       Background="White">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,16">
+    <Page.Resources>
+        <Style x:Key="DangerActionTileButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionTileButtonStyle}">
+            <Setter Property="Background" Value="#FFFBFB"/>
+            <Setter Property="BorderBrush" Value="#FECACA"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="TileBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="12,10">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TileBorder" Property="Background" Value="#FEF2F2"/>
+                                <Setter TargetName="TileBorder" Property="BorderBrush" Value="#DC2626"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="TileBorder" Property="Background" Value="#FEE2E2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="14,7">
+            <TextBlock Text="Wskazówka: każde gospodarstwo zapisywane jest w osobnym pliku JSON; zamknięcie alertu (✕) w trybie jednorazowym zapamiętuje decyzję; usunięcie gospodarstwa wymaga hasła"
+                       FontSize="11.5"
+                       Foreground="#64748B"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,16">
         <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
-            <!-- 1. POWIADOMIENIA I PROGI % -->
+            <!-- 1. ZARZĄDZANIE GOSPODARSTWEM (EDYCJA) -->
+            <components:DashboardSectionCard Title="ZARZĄDZANIE GOSPODARSTWEM"
+                                             HeaderBackground="#D8CEF0"
+                                             HeaderForeground="#3B2F63"
+                                             Margin="0,0,0,16">
+                <StackPanel Margin="18,14">
+                    <TextBlock Text="Zmień nazwę, logo lub hasło dostępu bieżącego gospodarstwa:"
+                               FontSize="12"
+                               Foreground="#64748B"
+                               Margin="0,0,0,10"/>
+
+                    <Button Style="{StaticResource ActionTileButtonStyle}"
+                            Click="EditHousehold_Click"
+                            ToolTip="Zmień nazwę, logo lub hasło bieżącego gospodarstwa">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="42" Height="42" CornerRadius="10" Background="#DBEAFE" Margin="0,0,12,0">
+                                <TextBlock Text="✎" FontSize="20" FontWeight="Bold" Foreground="#1E293B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Edytuj gospodarstwo" FontSize="13.5" FontWeight="Bold" Foreground="#1E293B"/>
+                                <TextBlock Text="Zmień nazwę, ikonę, kolor logo, obrazek lub hasło" FontSize="11.5" Foreground="#64748B"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </components:DashboardSectionCard>
+
+            <!-- 2. KOLORY PRZYPOMNIEŃ I ALERTÓW -->
+            <components:DashboardSectionCard Title="KOLORY PRZYPOMNIEŃ I ALERTÓW"
+                                             HeaderBackground="#F49AB8"
+                                             Margin="0,0,0,16">
+                <StackPanel Margin="18,14">
+                    <!-- Kolor alertów krytycznych -->
+                    <TextBlock Text="Alerty krytyczne:"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,6"/>
+                    <WrapPanel Loaded="CriticalColorsPanel_Loaded" Margin="0,0,0,8"/>
+                    <Border Background="{Binding CriticalBgHex}"
+                            BorderBrush="{Binding CriticalAccentHex}"
+                            BorderThickness="1.2"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,0,14">
+                        <TextBlock Text="🚨 Podgląd alertu krytycznego — przekroczony budżet lub zaległa opłata"
+                                   Foreground="{Binding CriticalTextHex}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <!-- Kolor ostrzeżeń i nadchodzących przypomnień -->
+                    <TextBlock Text="Ostrzeżenia i nadchodzące przypomnienia:"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,6"/>
+                    <WrapPanel Loaded="WarningColorsPanel_Loaded" Margin="0,0,0,8"/>
+                    <Border Background="{Binding WarningBgHex}"
+                            BorderBrush="{Binding WarningAccentHex}"
+                            BorderThickness="1.2"
+                            CornerRadius="5"
+                            Padding="10,6"
+                            Margin="0,0,0,12">
+                        <TextBlock Text="⚠️ Podgląd ostrzeżenia — zbliżasz się do limitu lub nadchodząca opłata"
+                                   Foreground="{Binding WarningTextHex}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <Button Content="↩ Przywróć domyślne kolory powiadomień"
+                            Click="ResetAlertColors_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Left"
+                            Height="30"
+                            FontSize="12"/>
+                </StackPanel>
+            </components:DashboardSectionCard>
+
+            <!-- 3. POWIADOMIENIA I PROGI % -->
             <components:DashboardSectionCard Title="POWIADOMIENIA I PROGI BUDŻETOWE"
                                              HeaderBackground="#BBA8EB"
                                              Margin="0,0,0,16">
@@ -58,12 +169,12 @@
 
                     <RadioButton GroupName="ReminderFrequencyMode"
                                  IsChecked="{Binding IsEveryStartupMode, Mode=TwoWay}"
-                                 Content="Przy każdym uruchomieniu programu (zamknięcie ✕ ukrywa do restartu)"
+                                 Content="Przy każdym uruchomieniu programu"
                                  FontSize="12" Foreground="#334155" Margin="0,0,0,6"/>
 
                     <RadioButton GroupName="ReminderFrequencyMode"
                                  IsChecked="{Binding IsOncePerDueDateMode, Mode=TwoWay}"
-                                 Content="Raz dla danego terminu / okresu (zamknięcie ✕ zapamiętuje i nie pokazuje ponownie)"
+                                 Content="Raz dla danego terminu / okresu"
                                  FontSize="12" Foreground="#334155" Margin="0,0,0,12"/>
 
                     <Button Content="↺ Przywróć wszystkie zamknięte powiadomienia"
@@ -75,56 +186,11 @@
                 </StackPanel>
             </components:DashboardSectionCard>
 
-            <!-- 2. KOLORY PRZYPOMNIEŃ -->
-            <components:DashboardSectionCard Title="KOLORY PRZYPOMNIEŃ I ALERTÓW"
-                                             HeaderBackground="#F49AB8"
-                                             Margin="0,0,0,16">
-                <StackPanel Margin="18,14">
-                    <!-- Kolor alertów krytycznych -->
-                    <TextBlock Text="Alerty krytyczne (przekroczenie budżetu / zaległe opłaty):"
-                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,6"/>
-                    <WrapPanel Loaded="CriticalColorsPanel_Loaded" Margin="0,0,0,8"/>
-                    <Border Background="{Binding CriticalBgHex}"
-                            BorderBrush="{Binding CriticalAccentHex}"
-                            BorderThickness="1.2"
-                            CornerRadius="5"
-                            Padding="10,6"
-                            Margin="0,0,0,14">
-                        <TextBlock Text="🚨 Podgląd alertu krytycznego (np. przekroczony budżet lub zaległa opłata)"
-                                   Foreground="{Binding CriticalTextHex}"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"/>
-                    </Border>
-
-                    <!-- Kolor ostrzeżeń i nadchodzących przypomnień -->
-                    <TextBlock Text="Ostrzeżenia i nadchodzące przypomnienia (zbliżanie się do limitu / nadchodzące opłaty):"
-                               FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,6"/>
-                    <WrapPanel Loaded="WarningColorsPanel_Loaded" Margin="0,0,0,8"/>
-                    <Border Background="{Binding WarningBgHex}"
-                            BorderBrush="{Binding WarningAccentHex}"
-                            BorderThickness="1.2"
-                            CornerRadius="5"
-                            Padding="10,6"
-                            Margin="0,0,0,12">
-                        <TextBlock Text="⚠️ Podgląd ostrzeżenia (np. zbliżasz się do limitu lub nadchodząca opłata)"
-                                   Foreground="{Binding WarningTextHex}"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"/>
-                    </Border>
-
-                    <Button Content="↩ Przywróć domyślne kolory powiadomień"
-                            Click="ResetAlertColors_Click"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            HorizontalAlignment="Left"
-                            Height="30"
-                            FontSize="12"/>
-                </StackPanel>
-            </components:DashboardSectionCard>
-
-            <!-- 3. LOKALIZACJA BAZY DANYCH -->
-            <components:DashboardSectionCard Title="BAZA DANYCH (OSOBNY PLIK JSON NA GOSPODARSTWO)"
+            <!-- 4. LOKALIZACJA BAZY DANYCH -->
+            <components:DashboardSectionCard Title="BAZA DANYCH"
                                              HeaderBackground="#8FD3C7"
-                                             HeaderForeground="#1E293B">
+                                             HeaderForeground="#1E293B"
+                                             Margin="0,0,0,16">
                 <StackPanel Margin="18,14">
                     <TextBlock Text="Folder z plikami gospodarstw:"
                                FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,5"/>
@@ -191,6 +257,34 @@
                     </Button>
                 </StackPanel>
             </components:DashboardSectionCard>
+
+            <!-- 5. USUWANIE GOSPODARSTWA (NA SAMYM DOLE) -->
+            <components:DashboardSectionCard Title="USUWANIE GOSPODARSTWA"
+                                             HeaderBackground="#FCA5A5"
+                                             HeaderForeground="#7F1D1D">
+                <StackPanel Margin="18,14">
+                    <TextBlock Text="Operacja nieodwracalna — usunięcie gospodarstwa trwale skasuje wszystkie jego transakcje, kategorie, profile i plik JSON:"
+                               FontSize="12"
+                               Foreground="#64748B"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10"/>
+
+                    <Button Style="{StaticResource DangerActionTileButtonStyle}"
+                            Click="DeleteHousehold_Click"
+                            ToolTip="Trwale usuń bieżące gospodarstwo (wymaga potwierdzenia hasłem)">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="42" Height="42" CornerRadius="10" Background="#FEE2E2" Margin="0,0,12,0">
+                                <TextBlock Text="🗑" FontSize="19" Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Usuń gospodarstwo" FontSize="13.5" FontWeight="Bold" Foreground="#B91C1C"/>
+                                <TextBlock Text="Trwale usuń bieżące gospodarstwo i jego plik JSON" FontSize="11.5" Foreground="#64748B"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </components:DashboardSectionCard>
         </StackPanel>
     </ScrollViewer>
+    </DockPanel>
 </Page>
