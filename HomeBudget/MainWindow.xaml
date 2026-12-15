@@ -6,6 +6,6 @@
         MinHeight="640" MinWidth="980"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/hb.ico"
-        Background="#F8FAFC">
+        Background="{DynamicResource AppBackgroundBrush}">
     <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
 </Window>

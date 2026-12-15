@@ -5,7 +5,7 @@
         Height="230" Width="340"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="White">
+        Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -19,7 +19,7 @@
                    Grid.Row="0"
                    HorizontalAlignment="Center"
                    FontSize="12"
-                   Foreground="#64748B"
+                   Foreground="{DynamicResource TextMutedBrush}"
                    Margin="0,0,0,6"/>
 
         <TextBlock Grid.Row="1"
@@ -27,7 +27,7 @@
                    FontSize="15"
                    FontWeight="SemiBold"
                    HorizontalAlignment="Center"
-                   Foreground="#1E293B"
+                   Foreground="{DynamicResource TextPrimaryBrush}"
                    Margin="0,0,0,10"/>
 
         <PasswordBox x:Name="HasloBox"
@@ -35,12 +35,12 @@
                      Height="32"
                      VerticalContentAlignment="Center"
                      Padding="8,0"
-                     BorderBrush="#334155"
+                     BorderBrush="{DynamicResource BorderStrongBrush}"
                      BorderThickness="1.2"/>
 
         <TextBlock x:Name="ErrorText"
                    Grid.Row="3"
-                   Foreground="#DC2626"
+                   Foreground="{DynamicResource DangerTextBrush}"
                    FontSize="12"
                    TextWrapping="Wrap"
                    ToolTip="Wpisz hasło"

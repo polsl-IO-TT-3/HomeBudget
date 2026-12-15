@@ -14,17 +14,21 @@ namespace HomeBudget.Components
     {
         private static readonly CultureInfo PlCulture = new("pl-PL");
 
-        private static readonly Brush IncomeBrush = CreateFrozenBrush("#1D9A8E");
-        private static readonly Brush IncomeHoverBrush = CreateFrozenBrush("#147D73");
-        private static readonly Brush ExpenseBrush = CreateFrozenBrush("#7C5CBF");
-        private static readonly Brush ExpenseHoverBrush = CreateFrozenBrush("#6342A8");
-        private static readonly Brush GridLineBrush = CreateFrozenBrush("#E2E8F0");
-        private static readonly Brush BaselineBrush = CreateFrozenBrush("#CBD5E1");
-        private static readonly Brush AxisTextBrush = CreateFrozenBrush("#64748B");
-        private static readonly Brush ValueTextBrush = CreateFrozenBrush("#1E293B");
-        private static readonly Brush HoverBandBrush = CreateFrozenBrush("#146366F1");
-        private static readonly Brush PositiveBrush = CreateFrozenBrush("#15803D");
-        private static readonly Brush NegativeBrush = CreateFrozenBrush("#DC2626");
+        private static Brush IncomeBrush => GetThemeBrush("ChartIncomeBrush", "#1D9A8E");
+        private static Brush IncomeHoverBrush => CreateFrozenBrush(ThemeManager.IsDarkTheme ? "#5EEAD4" : "#147D73");
+        private static Brush ExpenseBrush => GetThemeBrush("ChartExpenseBrush", "#7C5CBF");
+        private static Brush ExpenseHoverBrush => CreateFrozenBrush(ThemeManager.IsDarkTheme ? "#C4B5FD" : "#6342A8");
+        private static Brush GridLineBrush => GetThemeBrush("BorderSubtleBrush", "#E2E8F0");
+        private static Brush BaselineBrush => GetThemeBrush("BorderBrush", "#CBD5E1");
+        private static Brush AxisTextBrush => GetThemeBrush("TextMutedBrush", "#64748B");
+        private static Brush ValueTextBrush => GetThemeBrush("TextPrimaryBrush", "#1E293B");
+        private static Brush SurfaceBgBrush => GetThemeBrush("SurfaceBrush", "#FFFFFF");
+        private static Brush HoverBandBrush => CreateFrozenBrush(ThemeManager.IsDarkTheme ? "#22A78BFA" : "#146366F1");
+        private static Brush PositiveBrush => GetThemeBrush("IncomeTextBrush", "#15803D");
+        private static Brush NegativeBrush => GetThemeBrush("DangerTextBrush", "#DC2626");
+
+        private static Brush GetThemeBrush(string key, string fallbackHex) =>
+            Application.Current?.TryFindResource(key) as Brush ?? CreateFrozenBrush(fallbackHex);
 
         public static readonly DependencyProperty ItemsSourceProperty =
             DependencyProperty.Register(
@@ -81,7 +85,17 @@ namespace HomeBudget.Components
         public BarChartControl()
         {
             InitializeComponent();
-            Loaded += (_, _) => RenderChart();
+            Loaded += (_, _) =>
+            {
+                ThemeManager.ThemeChanged += OnThemeChanged;
+                RenderChart();
+            };
+            Unloaded += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+        }
+
+        private void OnThemeChanged(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(RenderChart);
         }
 
         private static SolidColorBrush CreateFrozenBrush(string hex)
@@ -527,7 +541,7 @@ namespace HomeBudget.Components
             return new ToolTip
             {
                 Content = stack,
-                Background = Brushes.White,
+                Background = SurfaceBgBrush,
                 BorderBrush = BaselineBrush,
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(10, 8, 10, 8)

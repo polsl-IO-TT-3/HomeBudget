@@ -5,7 +5,7 @@
         SizeToContent="Height" Width="480"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="White">
+        Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -17,20 +17,20 @@
             <TextBlock Text="Wyświetlanie kategorii na Panelu podglądu"
                        FontSize="17"
                        FontWeight="Bold"
-                       Foreground="#1E293B"/>
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Wybierz, które kategorie mają być widoczne w tabelach podsumowań oraz jako osobne kafelki"
                        FontSize="12"
-                       Foreground="#64748B"
+                       Foreground="{DynamicResource TextMutedBrush}"
                        TextWrapping="Wrap"
                        Margin="0,2,0,0"/>
         </StackPanel>
 
         <Border Grid.Row="1"
-                BorderBrush="#CBD5E1"
+                BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="6"
                 Padding="12,10"
-                Background="#F8FAFC"
+                Background="{DynamicResource SubtleSurfaceBrush}"
                 MaxHeight="340"
                 Margin="0,0,0,14">
             <DockPanel>
@@ -40,9 +40,9 @@
                         <ColumnDefinition Width="125"/>
                         <ColumnDefinition Width="105"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Kategoria" FontSize="12" FontWeight="Bold" Foreground="#475569"/>
-                    <TextBlock Grid.Column="1" Text="Limity i podsum." FontSize="12" FontWeight="Bold" Foreground="#475569" HorizontalAlignment="Center"/>
-                    <TextBlock Grid.Column="2" Text="Osobny kafelek" FontSize="12" FontWeight="Bold" Foreground="#475569" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="0" Text="Kategoria" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                    <TextBlock Grid.Column="1" Text="Limity i podsum." FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="Osobny kafelek" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
                 </Grid>
 
                 <Separator DockPanel.Dock="Top" Margin="0,0,0,8"/>
@@ -59,7 +59,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Icon}" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <CheckBox Grid.Column="1"
                                               IsChecked="{Binding IsVisibleInSummary, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using HomeBudget.Models;
+using HomeBudget.Services;
 
 namespace HomeBudget
 {
@@ -23,6 +24,17 @@ namespace HomeBudget
             _viewModel = viewModel;
             DataContext = viewModel;
             _viewModel.SettingsReloaded += (s, e) => BuildAlertColorPickers();
+            Loaded += (_, _) =>
+            {
+                ThemeManager.ThemeChanged += OnThemeChanged;
+                BuildAlertColorPickers();
+            };
+            Unloaded += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+        }
+
+        private void OnThemeChanged(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(BuildAlertColorPickers);
         }
 
         private void CriticalColorsPanel_Loaded(object sender, RoutedEventArgs e)
@@ -75,6 +87,9 @@ namespace HomeBudget
 
             bool isCustom = !presets.Any(p => string.Equals(p, currentHex, StringComparison.OrdinalIgnoreCase));
 
+            Brush selectedRing = TryFindResource("TextHeadingBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));
+            Brush subtleBorder = TryFindResource("BorderBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"));
+
             foreach (string hex in presets)
             {
                 bool isSelected = string.Equals(hex, currentHex, StringComparison.OrdinalIgnoreCase);
@@ -84,9 +99,7 @@ namespace HomeBudget
                     Height = 28,
                     CornerRadius = new CornerRadius(14),
                     Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)),
-                    BorderBrush = isSelected
-                        ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"))
-                        : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1")),
+                    BorderBrush = isSelected ? selectedRing : subtleBorder,
                     BorderThickness = new Thickness(isSelected ? 2.5 : 1),
                     Margin = new Thickness(0, 0, 8, 4),
                     Cursor = Cursors.Hand
@@ -96,8 +109,8 @@ namespace HomeBudget
                 panel.Children.Add(swatch);
             }
 
-            Brush customBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F8FAFC"));
-            Brush plusFg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
+            Brush customBg = TryFindResource("SubtleSurfaceBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F8FAFC"));
+            Brush plusFg = TryFindResource("TextPrimaryBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
             if (isCustom)
             {
                 try
@@ -116,9 +129,7 @@ namespace HomeBudget
                 Height = 28,
                 CornerRadius = new CornerRadius(14),
                 Background = customBg,
-                BorderBrush = isCustom
-                    ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"))
-                    : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B")),
+                BorderBrush = isCustom ? selectedRing : (TryFindResource("BorderMutedBrush") as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B"))),
                 BorderThickness = new Thickness(isCustom ? 2.5 : 1.4),
                 Margin = new Thickness(0, 0, 8, 4),
                 Cursor = Cursors.Hand,

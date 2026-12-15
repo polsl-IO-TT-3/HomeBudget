@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using HomeBudget.Services;
 
 namespace HomeBudget.Components
 {
@@ -23,7 +24,18 @@ namespace HomeBudget.Components
         public DonutChartControl()
         {
             InitializeComponent();
+            Loaded += (_, _) =>
+            {
+                ThemeManager.ThemeChanged += OnThemeChanged;
+                UpdateChart();
+            };
+            Unloaded += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
             UpdateChart();
+        }
+
+        private void OnThemeChanged(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(UpdateChart);
         }
 
         private static void OnSpentRatioChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -35,9 +47,15 @@ namespace HomeBudget.Components
         {
             double ratio = Math.Max(0.0, SpentRatio);
             PercentText.Text = $"{ratio * 100:0}%";
-            SpentArc.Stroke = ratio > 1.0
-                ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DC2626"))
-                : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#7C5CBF"));
+            if (ratio > 1.0)
+            {
+                SpentArc.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ThemeManager.IsDarkTheme ? "#F87171" : "#DC2626"));
+            }
+            else
+            {
+                SpentArc.Stroke = Application.Current?.TryFindResource("ChartExpenseBrush") as Brush
+                    ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#7C5CBF"));
+            }
 
             if (ratio <= 0.001)
             {

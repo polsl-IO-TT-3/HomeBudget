@@ -3,17 +3,17 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:components="clr-namespace:HomeBudget.Components"
       Title="Panel podglądu"
-      Background="White">
+      Background="{DynamicResource SurfaceBrush}">
     <DockPanel>
         <Border DockPanel.Dock="Bottom"
-                Background="#F8FAFC"
-                BorderBrush="#E2E8F0"
+                Background="{DynamicResource SubtleSurfaceBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="14,7"
                 Visibility="{Binding HasCategoryCards, Converter={StaticResource BoolToVis}}">
             <TextBlock Text="Wskazówka: chwyć nagłówek osobnego kafelka kategorii myszką (⋮⋮) i przeciągnij na inny kafelek, aby zmienić ich kolejność"
                        FontSize="11.5"
-                       Foreground="#64748B"
+                       Foreground="{DynamicResource TextMutedBrush}"
                        VerticalAlignment="Center"/>
         </Border>
 
@@ -47,7 +47,7 @@
                                 Width="34" Height="34" Padding="0" Margin="0,0,8,0"
                                 ToolTip="Poprzedni miesiąc">
                             <Path Data="M 6,0 L 0,6 L 6,12"
-                                  Stroke="#1E293B"
+                                  Stroke="{DynamicResource TextPrimaryBrush}"
                                   StrokeThickness="2.2"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
@@ -61,7 +61,7 @@
                                    FontSize="22"
                                    FontStyle="Italic"
                                    FontWeight="SemiBold"
-                                   Foreground="#1E293B"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                    VerticalAlignment="Center"/>
 
                         <Button Command="{Binding NextMonthCommand}"
@@ -69,20 +69,20 @@
                                 Width="34" Height="34" Padding="0" Margin="8,0,0,0"
                                 ToolTip="Następny miesiąc">
                             <Path Data="M 0,0 L 6,6 L 0,12"
-                                  Stroke="#1E293B"
+                                  Stroke="{DynamicResource TextPrimaryBrush}"
                                   StrokeThickness="2.2"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round"/>
                         </Button>
                     </StackPanel>
-                    <TextBlock Text="miesięczny budżet" FontFamily="Georgia" FontStyle="Italic" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                    <TextBlock Text="{Binding PeriodRangeText}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    <TextBlock Text="miesięczny budżet" FontFamily="Georgia" FontStyle="Italic" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding PeriodRangeText}" FontSize="11" Foreground="{DynamicResource TextSubtleBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                 </StackPanel>
 
                 <components:KpiCard Grid.Column="1" Title="AKTUALNY PRZYCHÓD" ValueText="{Binding TotalIncomeText}" Margin="6,0"/>
                 <components:KpiCard Grid.Column="2" Title="AKTUALNE WYDATKI" ValueText="{Binding TotalExpensesText}" Margin="6,0"/>
-                <components:KpiCard Grid.Column="3" Title="POZOSTAŁO W BUDŻECIE" ValueText="{Binding RemainingBudgetText}" ValueBrush="#15803D" Margin="6,0,0,0"/>
+                <components:KpiCard Grid.Column="3" Title="POZOSTAŁO W BUDŻECIE" ValueText="{Binding RemainingBudgetText}" ValueBrush="{DynamicResource IncomeTextBrush}" Margin="6,0,0,0"/>
             </Grid>
 
             <!-- WIERSZ 2: OSTATNIE TRANSAKCJE | OPŁATY STAŁE | WYKRES KOŁOWY -->
@@ -95,7 +95,7 @@
 
                 <components:DashboardSectionCard Grid.Column="0"
                                                  Title="OSTATNIE TRANSAKCJE"
-                                                 HeaderBackground="#1D9A8E"
+                                                 HeaderBackground="{DynamicResource CardHeaderTealBrush}"
                                                  Margin="0,0,10,0">
                     <DataGrid ItemsSource="{Binding RecentTransactions}"
                               AutoGenerateColumns="False"
@@ -106,7 +106,7 @@
                               GridLinesVisibility="Horizontal"
                               HorizontalScrollBarVisibility="Disabled"
                               BorderThickness="0"
-                              Background="White"
+                              Background="{DynamicResource SurfaceBrush}"
                               RowHeight="34"
                               Height="242"
                               ToolTip="Podgląd ostatnich transakcji w wybranym miesiącu">
@@ -124,10 +124,10 @@
                                                    Margin="4,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#1E293B"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsIncome}" Value="True">
-                                                            <Setter Property="Foreground" Value="#15803D"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource IncomeTextBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -142,8 +142,8 @@
 
                 <components:DashboardSectionCard Grid.Column="1"
                                                  Title="OPŁATY STAŁE / CYKLICZNE"
-                                                 HeaderBackground="#8FD3C7"
-                                                 HeaderForeground="#1E293B"
+                                                 HeaderBackground="{DynamicResource CardHeaderMintBrush}"
+                                                 HeaderForeground="{DynamicResource CardHeaderMintFgBrush}"
                                                  TotalText="{Binding RecurringTotalText}"
                                                  Margin="5,0">
                     <DataGrid ItemsSource="{Binding RecurringExpenses}"
@@ -154,7 +154,7 @@
                               GridLinesVisibility="Horizontal"
                               HorizontalScrollBarVisibility="Disabled"
                               BorderThickness="0"
-                              Background="White"
+                              Background="{DynamicResource SurfaceBrush}"
                               RowHeight="34"
                               Height="215">
                         <DataGrid.Columns>
@@ -168,8 +168,8 @@
 
                 <components:DashboardSectionCard Grid.Column="2"
                                                  Title="WYDATKI VS. BUDŻET"
-                                                 HeaderBackground="#D8CEF0"
-                                                 HeaderForeground="#3B2F63"
+                                                 HeaderBackground="{DynamicResource KpiHeaderBgBrush}"
+                                                 HeaderForeground="{DynamicResource KpiHeaderFgBrush}"
                                                  Margin="10,0,0,0">
                     <components:DonutChartControl SpentRatio="{Binding SpentRatio}" Margin="8"/>
                 </components:DashboardSectionCard>
@@ -178,13 +178,13 @@
             <!-- WIERSZ 3: LIMITY I WYDATKI W KATEGORIACH -->
             <components:DashboardSectionCard Grid.Row="2"
                                              Title="LIMITY I WYDATKI W KATEGORIACH"
-                                             HeaderBackground="#F49AB8"
+                                             HeaderBackground="{DynamicResource CardHeaderPinkBrush}"
                                              Margin="0,0,0,16">
                 <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                           CanUserAddRows="False" CanUserDeleteRows="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                           HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
-                          Background="White" RowHeight="34" MaxHeight="220">
+                          Background="{DynamicResource SurfaceBrush}" RowHeight="34" MaxHeight="220">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="80" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
                         <DataGridTextColumn Header="PLANOWANY LIMIT" Binding="{Binding PlannedLimitText}" Width="Auto" MinWidth="135" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
@@ -203,13 +203,13 @@
 
                 <components:DashboardSectionCard Grid.Column="0"
                                                  Title="WSZYSTKIE WYDATKI [PODSUMOWANIE]"
-                                                 HeaderBackground="#BBA8EB"
+                                                 HeaderBackground="{DynamicResource CardHeaderPurpleBrush}"
                                                  TotalText="{Binding TotalExpensesText}">
                     <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                               HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
-                              Background="White" RowHeight="34" MaxHeight="210">
+                              Background="{DynamicResource SurfaceBrush}" RowHeight="34" MaxHeight="210">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="70" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
                             <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="95" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
@@ -220,13 +220,13 @@
 
                 <components:DashboardSectionCard Grid.Column="2"
                                                  Title="WSZYSTKIE PRZYCHODY [PODSUMOWANIE]"
-                                                 HeaderBackground="#1D9A8E"
+                                                 HeaderBackground="{DynamicResource CardHeaderTealBrush}"
                                                  TotalText="{Binding TotalIncomeText}">
                     <DataGrid ItemsSource="{Binding IncomeCategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                               HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
-                              Background="White" RowHeight="34" MaxHeight="210">
+                              Background="{DynamicResource SurfaceBrush}" RowHeight="34" MaxHeight="210">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="70" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
                             <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="95" ElementStyle="{StaticResource AmountTextColumnStyle}"/>
@@ -239,7 +239,7 @@
             <!-- WIERSZ 5: OSOBNE KAFELKI WYBRANYCH KATEGORII -->
             <StackPanel Grid.Row="4" Visibility="{Binding HasCategoryCards, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="WYBRANE KATEGORIE — OSOBNE KAFELKI"
-                           FontSize="12" FontWeight="Bold" Foreground="#475569"
+                           FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"
                            Margin="2,0,0,8"/>
 
                 <ItemsControl ItemsSource="{Binding CategoryCards}" Margin="-6,0" VerticalAlignment="Top">
@@ -261,7 +261,7 @@
                                       CanUserAddRows="False" CanUserDeleteRows="False"
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                       HorizontalScrollBarVisibility="Disabled" BorderThickness="0"
-                                      Background="White" RowHeight="32" Height="185">
+                                      Background="{DynamicResource SurfaceBrush}" RowHeight="32" Height="185">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="54"/>
                                         <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="1.2*" MinWidth="50" ElementStyle="{StaticResource EllipsisTextColumnStyle}"/>
@@ -276,10 +276,10 @@
                                                                TextTrimming="None">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
-                                                                <Setter Property="Foreground" Value="#1E293B"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding IsIncome}" Value="True">
-                                                                        <Setter Property="Foreground" Value="#15803D"/>
+                                                                        <Setter Property="Foreground" Value="{DynamicResource IncomeTextBrush}"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>

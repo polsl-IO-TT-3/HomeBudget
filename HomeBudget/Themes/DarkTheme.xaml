@@ -1,0 +1,107 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Główne tła (nowoczesny ciemny motyw Slate/Indigo) -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E293B"/>
+    <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#162032"/>
+    <SolidColorBrush x:Key="FooterSurfaceBrush" Color="#273549"/>
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="InputReadOnlyBackgroundBrush" Color="#162032"/>
+
+    <!-- Obramowania -->
+    <SolidColorBrush x:Key="BorderBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#293548"/>
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="BorderMutedBrush" Color="#475569"/>
+
+    <!-- Teksty -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="TextHeadingBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8"/>
+    <SolidColorBrush x:Key="TextSubtleBrush" Color="#64748B"/>
+
+    <!-- Przyciski i stany hover/pressed -->
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#293548"/>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#293548"/>
+    <SolidColorBrush x:Key="SecondaryPressedBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="SecondaryHoverBorderBrush" Color="#94A3B8"/>
+
+    <!-- Zakładki i akcenty lawendowe -->
+    <SolidColorBrush x:Key="TabHoverBrush" Color="#252B42"/>
+    <SolidColorBrush x:Key="TabSelectedBrush" Color="#2D254B"/>
+    <SolidColorBrush x:Key="TabActiveTextBrush" Color="#DDD6FE"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#8B6FE0"/>
+    <SolidColorBrush x:Key="AccentLightBrush" Color="#A78BFA"/>
+    <SolidColorBrush x:Key="AccentSoftBgBrush" Color="#262040"/>
+    <SolidColorBrush x:Key="AccentSoftHoverBrush" Color="#342C57"/>
+    <SolidColorBrush x:Key="AccentPillBgBrush" Color="#2E254D"/>
+    <SolidColorBrush x:Key="AccentPillTextBrush" Color="#DDD6FE"/>
+    <SolidColorBrush x:Key="AccentSoftBorderBrush" Color="#4C3E7A"/>
+
+    <!-- Tabele DataGrid -->
+    <SolidColorBrush x:Key="GridHeaderBgBrush" Color="#162032"/>
+    <SolidColorBrush x:Key="GridHeaderHoverBgBrush" Color="#243247"/>
+    <SolidColorBrush x:Key="GridHeaderTextBrush" Color="#94A3B8"/>
+    <SolidColorBrush x:Key="GridRowBgBrush" Color="#1E293B"/>
+    <SolidColorBrush x:Key="GridAltRowBgBrush" Color="#233044"/>
+    <SolidColorBrush x:Key="GridRowHoverBgBrush" Color="#2B3B52"/>
+    <SolidColorBrush x:Key="GridRowSelectedBgBrush" Color="#312E59"/>
+    <SolidColorBrush x:Key="GridLinesBrush" Color="#2B394F"/>
+
+    <!-- Suwaki i paski przewijania -->
+    <SolidColorBrush x:Key="SliderTrackBgBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="ScrollThumbDragBrush" Color="#94A3B8"/>
+
+    <!-- Wyróżnione kafelki i statusy -->
+    <SolidColorBrush x:Key="HighlightPinkBgBrush" Color="#351C2D"/>
+    <SolidColorBrush x:Key="HighlightPinkHoverBrush" Color="#47233B"/>
+    <SolidColorBrush x:Key="HighlightPinkPressedBrush" Color="#592C4A"/>
+    <SolidColorBrush x:Key="HighlightPinkBorderBrush" Color="#BE5A87"/>
+    <SolidColorBrush x:Key="HighlightPurpleBgBrush" Color="#292244"/>
+    <SolidColorBrush x:Key="HighlightPurpleHoverBrush" Color="#352B58"/>
+    <SolidColorBrush x:Key="HighlightPurplePressedBrush" Color="#42366E"/>
+    <SolidColorBrush x:Key="HighlightPurpleBorderBrush" Color="#7C5CBF"/>
+
+    <!-- Sekcje i nagłówki kart (stonowane, czytelne w nocy) -->
+    <SolidColorBrush x:Key="KpiHeaderBgBrush" Color="#312954"/>
+    <SolidColorBrush x:Key="KpiHeaderFgBrush" Color="#E9DFFC"/>
+    <SolidColorBrush x:Key="CardHeaderTealBrush" Color="#147D73"/>
+    <SolidColorBrush x:Key="CardHeaderMintBrush" Color="#1F4E4A"/>
+    <SolidColorBrush x:Key="CardHeaderMintFgBrush" Color="#CCFBF1"/>
+    <SolidColorBrush x:Key="CardHeaderPinkBrush" Color="#9D4269"/>
+    <SolidColorBrush x:Key="CardHeaderPurpleBrush" Color="#5B4499"/>
+    <SolidColorBrush x:Key="CardHeaderDangerBgBrush" Color="#7F1D1D"/>
+    <SolidColorBrush x:Key="CardHeaderDangerFgBrush" Color="#FEE2E2"/>
+
+    <!-- Kafelki ikon i komunikaty -->
+    <SolidColorBrush x:Key="IconTilePurpleBgBrush" Color="#2E254D"/>
+    <SolidColorBrush x:Key="IconTileTealBgBrush" Color="#153E3B"/>
+    <SolidColorBrush x:Key="IconTileBlueBgBrush" Color="#1E3454"/>
+    <SolidColorBrush x:Key="IconTileRedBgBrush" Color="#451A22"/>
+
+    <SolidColorBrush x:Key="IncomeTextBrush" Color="#34D399"/>
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#F87171"/>
+    <SolidColorBrush x:Key="DangerTitleBrush" Color="#FCA5A5"/>
+    <SolidColorBrush x:Key="DangerTileBgBrush" Color="#2A171E"/>
+    <SolidColorBrush x:Key="DangerTileHoverBgBrush" Color="#3B1D27"/>
+    <SolidColorBrush x:Key="DangerTilePressedBgBrush" Color="#4C2430"/>
+    <SolidColorBrush x:Key="DangerTileBorderBrush" Color="#7F1D1D"/>
+
+    <SolidColorBrush x:Key="InfoBannerBgBrush" Color="#172554"/>
+    <SolidColorBrush x:Key="InfoBannerBorderBrush" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="InfoBannerTextBrush" Color="#BFDBFE"/>
+    <SolidColorBrush x:Key="SuccessBannerBgBrush" Color="#143326"/>
+    <SolidColorBrush x:Key="SuccessBannerBorderBrush" Color="#22C55E"/>
+    <SolidColorBrush x:Key="SuccessBannerTextBrush" Color="#BBF7D0"/>
+    <SolidColorBrush x:Key="ErrorBannerBgBrush" Color="#451A22"/>
+    <SolidColorBrush x:Key="ErrorBannerTextBrush" Color="#FECACA"/>
+
+    <!-- Wykresy -->
+    <SolidColorBrush x:Key="DonutTrackBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="ChartIncomeBrush" Color="#2DD4BF"/>
+    <SolidColorBrush x:Key="ChartExpenseBrush" Color="#A78BFA"/>
+</ResourceDictionary>

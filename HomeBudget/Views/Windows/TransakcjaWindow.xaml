@@ -5,7 +5,7 @@
         SizeToContent="Height" Width="530" MinWidth="530"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="White">
+        Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -19,11 +19,11 @@
                        Text="Dodaj nową transakcję"
                        FontSize="18"
                        FontWeight="Bold"
-                       Foreground="#1E293B"/>
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock x:Name="HeaderSubtitleText"
                        Text="Uzupełnij dane wydatku lub przychodu (jednorazowego albo cyklicznego)"
                        FontSize="12"
-                       Foreground="#64748B"
+                       Foreground="{DynamicResource TextMutedBrush}"
                        Margin="0,2,0,0"/>
         </StackPanel>
 
@@ -31,8 +31,8 @@
         <StackPanel Grid.Row="1">
             <!-- Zakres edycji transakcji cyklicznej (widoczny tylko przy edycji operacji cyklicznej) -->
             <Border x:Name="RecurringEditScopePanel"
-                    Background="#EFF6FF"
-                    BorderBrush="#93C5FD"
+                    Background="{DynamicResource InfoBannerBgBrush}"
+                    BorderBrush="{DynamicResource InfoBannerBorderBrush}"
                     BorderThickness="1.2"
                     CornerRadius="6"
                     Padding="12,10"
@@ -42,14 +42,14 @@
                     <TextBlock Text="Zakres zmian dla operacji cyklicznej (przeszłe miesiące pozostaną bez zmian):"
                                FontSize="12"
                                FontWeight="Bold"
-                               Foreground="#1E3A8A"
+                               Foreground="{DynamicResource InfoBannerTextBrush}"
                                TextWrapping="Wrap"
                                Margin="0,0,0,6"/>
                     <RadioButton x:Name="ScopeSingleRadio"
                                  GroupName="RecurringEditScope"
                                  Content="Tylko ta jedna transakcja w tym miesiącu"
                                  FontSize="12.5"
-                                 Foreground="#1E293B"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
                                  IsChecked="True"
                                  Checked="ScopeRadio_Changed"
                                  Margin="0,0,0,4"/>
@@ -57,17 +57,17 @@
                                  GroupName="RecurringEditScope"
                                  Content="Od tej daty do przodu (wszystkie kolejne wystąpienia)"
                                  FontSize="12.5"
-                                 Foreground="#1E293B"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
                                  Checked="ScopeRadio_Changed"/>
                 </StackPanel>
             </Border>
 
             <!-- Kafelki wyboru kategorii z ikoną i nazwą -->
-            <TextBlock Text="Wybierz kategorię:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6"/>
-            <Border BorderBrush="#E2E8F0"
+            <TextBlock Text="Wybierz kategorię:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+            <Border BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="1"
                     CornerRadius="6"
-                    Background="#F8FAFC"
+                    Background="{DynamicResource SubtleSurfaceBrush}"
                     Padding="8,8,8,2"
                     MaxHeight="145"
                     Margin="0,0,0,12">
@@ -77,12 +77,12 @@
             </Border>
 
             <!-- Opis / tytuł -->
-            <TextBlock Text="Opis / tytuł:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Opis / tytuł:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <TextBox x:Name="TitleBox"
                      Height="32"
                      VerticalContentAlignment="Center"
                      Padding="8,0"
-                     BorderBrush="#94A3B8"
+                     BorderBrush="{DynamicResource BorderMutedBrush}"
                      BorderThickness="1.2"
                      Margin="0,4,0,12"/>
 
@@ -95,19 +95,19 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Kwota (zł):" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+                    <TextBlock Text="Kwota (zł):" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     <TextBox x:Name="AmountBox"
                              Height="32"
                              VerticalContentAlignment="Center"
                              Padding="8,0"
-                             BorderBrush="#94A3B8"
+                             BorderBrush="{DynamicResource BorderMutedBrush}"
                              BorderThickness="1.2"
                              TextChanged="AmountBox_TextChanged"
                              Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock x:Name="DateFieldLabel" Text="Data transakcji:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+                    <TextBlock x:Name="DateFieldLabel" Text="Data transakcji:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     <DatePicker x:Name="TxDatePicker"
                                 Height="32"
                                 VerticalContentAlignment="Center"
@@ -116,7 +116,7 @@
             </Grid>
 
             <!-- Kto wykonał transakcję -->
-            <TextBlock Text="Kto wykonał transakcję (członek gospodarstwa):" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Kto wykonał transakcję (członek gospodarstwa):" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <ComboBox x:Name="ProfileComboBox"
                       DisplayMemberPath="Label"
                       Height="32"
@@ -128,13 +128,13 @@
                 <CheckBox x:Name="RecurringCheckBox"
                           Content="Transakcja cykliczna (powtarzaj wydatek lub przychód automatycznie)"
                           FontSize="12.5"
-                          Foreground="#1E293B"
+                          Foreground="{DynamicResource TextPrimaryBrush}"
                           Checked="RecurringCheckBox_Changed"
                           Unchecked="RecurringCheckBox_Changed"
                           Margin="0,0,0,8"/>
 
                 <StackPanel x:Name="RecurrencePanel" Visibility="Collapsed" Margin="0,0,0,10">
-                    <TextBlock Text="Częstotliwość powtarzania:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+                    <TextBlock Text="Częstotliwość powtarzania:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     <ComboBox x:Name="RecurrenceComboBox"
                               DisplayMemberPath="Label"
                               Height="32"
@@ -145,7 +145,7 @@
 
             <!-- Błąd walidacji -->
             <Border x:Name="ErrorBanner"
-                    Background="#FEE2E2"
+                    Background="{DynamicResource ErrorBannerBgBrush}"
                     BorderBrush="#DC2626"
                     BorderThickness="1"
                     CornerRadius="6"
@@ -153,7 +153,7 @@
                     Visibility="Collapsed"
                     Margin="0,2,0,10">
                 <TextBlock x:Name="ErrorText"
-                           Foreground="#991B1B"
+                           Foreground="{DynamicResource ErrorBannerTextBrush}"
                            FontSize="12"
                            FontWeight="SemiBold"
                            TextWrapping="Wrap"/>

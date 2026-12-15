@@ -14,11 +14,11 @@ namespace HomeBudget.Components
 
         public static readonly DependencyProperty ValueBrushProperty =
             DependencyProperty.Register(nameof(ValueBrush), typeof(Brush), typeof(KpiCard),
-                new PropertyMetadata(new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"))));
+                new PropertyMetadata(null));
 
         public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
         public string ValueText { get => (string)GetValue(ValueTextProperty); set => SetValue(ValueTextProperty, value); }
-        public Brush ValueBrush { get => (Brush)GetValue(ValueBrushProperty); set => SetValue(ValueBrushProperty, value); }
+        public Brush? ValueBrush { get => (Brush?)GetValue(ValueBrushProperty); set => SetValue(ValueBrushProperty, value); }
 
         public KpiCard()
         {

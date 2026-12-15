@@ -3,12 +3,12 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:components="clr-namespace:HomeBudget.Components"
       Title="Wykresy"
-      Background="White">
+      Background="{DynamicResource SurfaceBrush}">
     <Page.Resources>
         <!-- Nowoczesny przełącznik segmentowy (Cały rok / Wybrany miesiąc) -->
         <Style x:Key="SegmentToggleButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -38,7 +38,7 @@
         <Style x:Key="YearlySegmentButtonStyle" TargetType="Button" BasedOn="{StaticResource SegmentToggleButtonStyle}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsChartYearlyMode}" Value="True">
-                    <Setter Property="Background" Value="#6B4FB8"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                     <Setter Property="Foreground" Value="White"/>
                 </DataTrigger>
                 <MultiDataTrigger>
@@ -46,8 +46,8 @@
                         <Condition Binding="{Binding IsChartYearlyMode}" Value="False"/>
                         <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
                     </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="#E2DCF5"/>
-                    <Setter Property="Foreground" Value="#3B2F63"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentSoftHoverBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TabActiveTextBrush}"/>
                 </MultiDataTrigger>
             </Style.Triggers>
         </Style>
@@ -55,7 +55,7 @@
         <Style x:Key="MonthlySegmentButtonStyle" TargetType="Button" BasedOn="{StaticResource SegmentToggleButtonStyle}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsChartMonthlyMode}" Value="True">
-                    <Setter Property="Background" Value="#6B4FB8"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
                     <Setter Property="Foreground" Value="White"/>
                 </DataTrigger>
                 <MultiDataTrigger>
@@ -63,8 +63,8 @@
                         <Condition Binding="{Binding IsChartMonthlyMode}" Value="False"/>
                         <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
                     </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="#E2DCF5"/>
-                    <Setter Property="Foreground" Value="#3B2F63"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentSoftHoverBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TabActiveTextBrush}"/>
                 </MultiDataTrigger>
             </Style.Triggers>
         </Style>
@@ -79,8 +79,8 @@
 
         <!-- WIERSZ 0: PASEK WYBORU ZAKRESU (CAŁY ROK / DANY MIESIĄC) I NAWIGACJA OKRESU -->
         <Border Grid.Row="0"
-                Background="#F8FAFC"
-                BorderBrush="#CBD5E1"
+                Background="{DynamicResource SubtleSurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="14,10"
@@ -91,12 +91,12 @@
                     <TextBlock Text="Zakres:"
                                FontSize="12.5"
                                FontWeight="SemiBold"
-                               Foreground="#64748B"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,10,0"/>
 
-                    <Border Background="#EDE9FE"
-                            BorderBrush="#D8CEF0"
+                    <Border Background="{DynamicResource AccentSoftBgBrush}"
+                            BorderBrush="{DynamicResource AccentSoftBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="3">
@@ -116,7 +116,7 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ChartPeriodSubtitle}"
                                FontSize="11.5"
-                               Foreground="#94A3B8"
+                               Foreground="{DynamicResource TextSubtleBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,14,0"/>
 
@@ -125,7 +125,7 @@
                             Width="34" Height="34" Padding="0" Margin="0,0,8,0"
                             ToolTip="Poprzedni okres">
                         <Path Data="M 6,0 L 0,6 L 6,12"
-                              Stroke="#1E293B"
+                              Stroke="{DynamicResource TextPrimaryBrush}"
                               StrokeThickness="2.2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
@@ -155,7 +155,7 @@
                             Width="34" Height="34" Padding="0" Margin="8,0,0,0"
                             ToolTip="Następny okres">
                         <Path Data="M 0,0 L 6,6 L 0,12"
-                              Stroke="#1E293B"
+                              Stroke="{DynamicResource TextPrimaryBrush}"
                               StrokeThickness="2.2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
@@ -178,11 +178,11 @@
             <components:KpiCard Grid.Column="0"
                                 Title="PRZYCHODY W OKRESIE"
                                 ValueText="{Binding ChartTotalIncomeText}"
-                                ValueBrush="#1D9A8E"/>
+                                ValueBrush="{DynamicResource ChartIncomeBrush}"/>
             <components:KpiCard Grid.Column="2"
                                 Title="WYDATKI W OKRESIE"
                                 ValueText="{Binding ChartTotalExpensesText}"
-                                ValueBrush="#7C5CBF"/>
+                                ValueBrush="{DynamicResource ChartExpenseBrush}"/>
             <components:KpiCard Grid.Column="4"
                                 Title="BILANS OKRESU"
                                 ValueText="{Binding ChartBalanceText}"
@@ -199,12 +199,12 @@
 
             <components:DashboardSectionCard Grid.Column="0"
                                              Title="{Binding ChartSectionTitle}"
-                                             HeaderBackground="#BBA8EB">
+                                             HeaderBackground="{DynamicResource CardHeaderPurpleBrush}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="10,6">
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="10,6">
                         <TextBlock Text="Wskazówka: najedź myszką na wybrany słupek, aby zobaczyć dokładne kwoty przychodów, wydatków i bilansu"
                                    FontSize="11.5"
-                                   Foreground="#64748B"
+                                   Foreground="{DynamicResource TextMutedBrush}"
                                    VerticalAlignment="Center"/>
                     </Border>
                     <components:BarChartControl ItemsSource="{Binding ChartEntries}"
@@ -215,7 +215,7 @@
 
             <components:DashboardSectionCard Grid.Column="2"
                                              Title="ŁĄCZNIE W OKRESIE"
-                                             HeaderBackground="#1D9A8E">
+                                             HeaderBackground="{DynamicResource CardHeaderTealBrush}">
                 <components:BarChartControl ItemsSource="{Binding ChartSummaryEntries}"
                                             IsSingleSummaryMode="True"
                                             ShowValueLabels="True"

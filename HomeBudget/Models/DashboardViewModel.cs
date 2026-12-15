@@ -98,6 +98,13 @@ namespace HomeBudget.Models
         public ICommand OpenDatabaseFolderCommand { get; }
         public ICommand ResetDismissedRemindersCommand { get; }
         public ICommand ResetAlertColorsCommand { get; }
+        public ICommand ToggleThemeCommand { get; }
+        public ICommand SelectLightThemeCommand { get; }
+        public ICommand SelectDarkThemeCommand { get; }
+
+        public bool IsLightThemeMode => ThemeManager.CurrentMode == TrybMotywu.Jasny;
+        public bool IsDarkThemeMode => ThemeManager.CurrentMode == TrybMotywu.Ciemny;
+        public string QuickThemeButtonLabel => ThemeManager.GetQuickToggleLabel();
 
         public event EventHandler? SettingsReloaded;
         public event EventHandler? AmountsChanged;
@@ -435,6 +442,23 @@ namespace HomeBudget.Models
             OpenDatabaseFolderCommand = new RelayCommand(_ => OpenDatabaseFolder());
             ResetDismissedRemindersCommand = new RelayCommand(_ => ResetDismissedReminders());
             ResetAlertColorsCommand = new RelayCommand(_ => ResetAlertColors());
+            ToggleThemeCommand = new RelayCommand(_ =>
+            {
+                ThemeManager.ToggleTheme();
+                StatusMessage = $"Zmieniono motyw: {ThemeManager.GetQuickToggleLabel()}.";
+            });
+            SelectLightThemeCommand = new RelayCommand(_ =>
+            {
+                ThemeManager.SetMode(TrybMotywu.Jasny);
+                StatusMessage = "Motyw: Jasny (tryb dzienny).";
+            });
+            SelectDarkThemeCommand = new RelayCommand(_ =>
+            {
+                ThemeManager.SetMode(TrybMotywu.Ciemny);
+                StatusMessage = "Motyw: Ciemny (tryb nocny).";
+            });
+
+            ThemeManager.ThemeChanged += (_, _) => OnThemeChanged();
             DismissReminderCommand = new RelayCommand(param =>
             {
                 if (param is PrzypomnienieItem item)
@@ -532,7 +556,9 @@ namespace HomeBudget.Models
             ChartBalanceText = snapshot.Balance >= 0
                 ? $"+{snapshot.Balance:N2} zł"
                 : $"{snapshot.Balance:N2} zł";
-            ChartBalanceBrush = snapshot.Balance >= 0 ? "#15803D" : "#DC2626";
+            ChartBalanceBrush = snapshot.Balance >= 0
+                ? (ThemeManager.IsDarkTheme ? "#34D399" : "#15803D")
+                : (ThemeManager.IsDarkTheme ? "#F87171" : "#DC2626");
 
             ChartEntries = snapshot.Entries;
             ChartSummaryEntries = new List<BarChartEntry>
@@ -887,6 +913,19 @@ namespace HomeBudget.Models
                 File.WriteAllText(dialog.FileName, json);
                 StatusMessage = $"Wyeksportowano dane do pliku {Path.GetFileName(dialog.FileName)}.";
             }
+        }
+
+        private void OnThemeChanged()
+        {
+            OnPropertyChanged(nameof(IsLightThemeMode));
+            OnPropertyChanged(nameof(IsDarkThemeMode));
+            OnPropertyChanged(nameof(QuickThemeButtonLabel));
+            OnPropertyChanged(nameof(CriticalBgHex));
+            OnPropertyChanged(nameof(CriticalTextHex));
+            OnPropertyChanged(nameof(WarningBgHex));
+            OnPropertyChanged(nameof(WarningTextHex));
+            RefreshChartData();
+            UpdateReminders();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

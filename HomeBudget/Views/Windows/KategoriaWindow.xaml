@@ -5,7 +5,7 @@
         SizeToContent="Height" Width="500" MinWidth="500"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="White">
+        Background="{DynamicResource SurfaceBrush}">
     <Grid Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -18,7 +18,7 @@
             <Border x:Name="PreviewTile"
                     DockPanel.Dock="Right"
                     Background="#D8CEF0"
-                    BorderBrush="#CBD5E1"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="12,8"
@@ -34,17 +34,17 @@
                            Text="Utwórz nową kategorię"
                            FontSize="17"
                            FontWeight="Bold"
-                           Foreground="#1E293B"/>
+                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                 <TextBlock Text="Dostosuj nazwę, wygląd ikonki, kolor oraz miesięczny limit"
                            FontSize="12"
-                           Foreground="#64748B"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            Margin="0,2,0,0"/>
             </StackPanel>
         </DockPanel>
 
         <!-- Pola formularza -->
         <StackPanel Grid.Row="1">
-            <TextBlock Text="Typ kategorii:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,5"/>
+            <TextBlock Text="Typ kategorii:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                 <RadioButton x:Name="ExpenseTypeRadio"
                              GroupName="CategoryTypeGroup"
@@ -62,36 +62,36 @@
                              Checked="CategoryTypeRadio_Changed"/>
             </StackPanel>
 
-            <TextBlock Text="Nazwa kategorii:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Nazwa kategorii:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <TextBox x:Name="NameBox"
                      Height="32"
                      VerticalContentAlignment="Center"
                      Padding="8,0"
-                     BorderBrush="#94A3B8"
+                     BorderBrush="{DynamicResource BorderMutedBrush}"
                      BorderThickness="1.2"
                      TextChanged="NameBox_TextChanged"
                      Margin="0,4,0,12"/>
 
-            <TextBlock Text="Ikonka kategorii:" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
-            <Border BorderBrush="#E2E8F0"
+            <TextBlock Text="Ikonka kategorii:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <Border BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="1"
                     CornerRadius="6"
-                    Background="#F8FAFC"
+                    Background="{DynamicResource SubtleSurfaceBrush}"
                     Padding="8,8,8,2"
                     Margin="0,4,0,12">
                 <WrapPanel x:Name="IconsWrapPanel"/>
             </Border>
 
-            <TextBlock Text="Kolor kategorii (nagłówka i kafelka):" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+            <TextBlock Text="Kolor kategorii (nagłówka i kafelka):" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
             <WrapPanel x:Name="ColorsWrapPanel" Margin="0,6,0,12"/>
 
             <StackPanel x:Name="LimitSection" Margin="0,0,0,12">
-                <TextBlock Text="Miesięczny limit wydatków (zł, 0 = brak limitu):" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155"/>
+                <TextBlock Text="Miesięczny limit wydatków [zł]:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                 <TextBox x:Name="LimitBox"
                          Height="32"
                          VerticalContentAlignment="Center"
                          Padding="8,0"
-                         BorderBrush="#94A3B8"
+                         BorderBrush="{DynamicResource BorderMutedBrush}"
                          BorderThickness="1.2"
                          TextChanged="LimitBox_TextChanged"
                          Margin="0,4,0,0"/>
@@ -101,17 +101,17 @@
                       Content="Pokazuj w tabeli limitów i podsumowaniu wydatków"
                       IsChecked="True"
                       FontSize="12.5"
-                      Foreground="#334155"
+                      Foreground="{DynamicResource TextSecondaryBrush}"
                       Margin="0,0,0,6"/>
 
             <CheckBox x:Name="SeparateCardCheckBox"
                       Content="Wyświetlaj jako osobny kafelek na Panelu podglądu"
                       FontSize="12.5"
-                      Foreground="#334155"
+                      Foreground="{DynamicResource TextSecondaryBrush}"
                       Margin="0,0,0,10"/>
 
             <Border x:Name="ErrorBanner"
-                    Background="#FEE2E2"
+                    Background="{DynamicResource ErrorBannerBgBrush}"
                     BorderBrush="#DC2626"
                     BorderThickness="1"
                     CornerRadius="6"
@@ -119,7 +119,7 @@
                     Visibility="Collapsed"
                     Margin="0,0,0,10">
                 <TextBlock x:Name="ErrorText"
-                           Foreground="#991B1B"
+                           Foreground="{DynamicResource ErrorBannerTextBrush}"
                            FontSize="12"
                            FontWeight="SemiBold"
                            TextWrapping="Wrap"/>

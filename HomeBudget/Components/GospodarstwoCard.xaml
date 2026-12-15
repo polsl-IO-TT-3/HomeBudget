@@ -6,8 +6,8 @@
 
         <!-- Styl kafelka gospodarstwa -->
         <Style x:Key="WorkspaceCardButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#1E293B"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="Height" Value="68"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -25,10 +25,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#EFF6FF"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#DBEAFE"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -53,7 +53,7 @@
                 <!-- Kółko / logo gospodarstwa -->
                 <Border Width="44" Height="44"
                         CornerRadius="22"
-                        BorderBrush="#1E293B"
+                        BorderBrush="{DynamicResource BorderStrongBrush}"
                         BorderThickness="1.5"
                         Background="{Binding LogoKolor}"
                         Margin="0,0,16,0">
@@ -76,11 +76,11 @@
                     <TextBlock Text="{Binding Nazwa}"
                                FontSize="16"
                                FontWeight="SemiBold"
-                               Foreground="#0F172A"
+                               Foreground="{DynamicResource TextHeadingBrush}"
                                TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding LiczbaProfiliText}"
                                FontSize="11.5"
-                               Foreground="#64748B"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                Margin="0,1,0,0"/>
                 </StackPanel>
 
@@ -88,7 +88,7 @@
                            Text="🔒"
                            VerticalAlignment="Center"
                            FontSize="13"
-                           Foreground="#64748B"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            Margin="8,0,0,0"
                            Visibility="{Binding CzyChronione, Converter={StaticResource BoolToVis}}"/>
             </Grid>

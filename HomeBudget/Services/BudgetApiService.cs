@@ -1325,8 +1325,13 @@ namespace HomeBudget.Services
 
         public (string BackgroundHex, string BorderHex, string TextHex) GetAlertPalette(string accentHex, bool isCritical)
         {
-            string defaultBg = isCritical ? "#FEE2E2" : "#FEF3C7";
-            string defaultText = isCritical ? "#991B1B" : "#92400E";
+            bool dark = ThemeManager.IsDarkTheme;
+            string defaultBg = dark
+                ? (isCritical ? "#3F1D24" : "#3B2D16")
+                : (isCritical ? "#FEE2E2" : "#FEF3C7");
+            string defaultText = dark
+                ? (isCritical ? "#FECACA" : "#FDE68A")
+                : (isCritical ? "#991B1B" : "#92400E");
             string border = string.IsNullOrWhiteSpace(accentHex)
                 ? (isCritical ? "#DC2626" : "#F59E0B")
                 : accentHex;
@@ -1334,15 +1339,28 @@ namespace HomeBudget.Services
             try
             {
                 var c = (Color)ColorConverter.ConvertFromString(border);
-                byte bgR = (byte)(c.R * 0.14 + 255 * 0.86);
-                byte bgG = (byte)(c.G * 0.14 + 255 * 0.86);
-                byte bgB = (byte)(c.B * 0.14 + 255 * 0.86);
+                if (dark)
+                {
+                    byte bgR = (byte)(c.R * 0.24 + 30 * 0.76);
+                    byte bgG = (byte)(c.G * 0.24 + 41 * 0.76);
+                    byte bgB = (byte)(c.B * 0.24 + 59 * 0.76);
 
-                byte txR = (byte)(c.R * 0.55 + 15 * 0.45);
-                byte txG = (byte)(c.G * 0.55 + 23 * 0.45);
-                byte txB = (byte)(c.B * 0.55 + 42 * 0.45);
+                    byte txR = (byte)(c.R * 0.30 + 255 * 0.70);
+                    byte txG = (byte)(c.G * 0.30 + 255 * 0.70);
+                    byte txB = (byte)(c.B * 0.30 + 255 * 0.70);
 
-                return ($"#{bgR:X2}{bgG:X2}{bgB:X2}", border, $"#{txR:X2}{txG:X2}{txB:X2}");
+                    return ($"#{bgR:X2}{bgG:X2}{bgB:X2}", border, $"#{txR:X2}{txG:X2}{txB:X2}");
+                }
+
+                byte lBgR = (byte)(c.R * 0.14 + 255 * 0.86);
+                byte lBgG = (byte)(c.G * 0.14 + 255 * 0.86);
+                byte lBgB = (byte)(c.B * 0.14 + 255 * 0.86);
+
+                byte lTxR = (byte)(c.R * 0.55 + 15 * 0.45);
+                byte lTxG = (byte)(c.G * 0.55 + 23 * 0.45);
+                byte lTxB = (byte)(c.B * 0.55 + 42 * 0.45);
+
+                return ($"#{lBgR:X2}{lBgG:X2}{lBgB:X2}", border, $"#{lTxR:X2}{lTxG:X2}{lTxB:X2}");
             }
             catch
             {
