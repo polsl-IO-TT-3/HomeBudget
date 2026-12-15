@@ -202,6 +202,20 @@
             <Setter Property="SelectionUnit" Value="FullRow"/>
         </Style>
 
+        <!-- Style komórek tekstowych i kwotowych DataGrid — kwota nigdy nie jest ucinana -->
+        <Style x:Key="EllipsisTextColumnStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+
+        <Style x:Key="AmountTextColumnStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="None"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
         <!-- Wspólne style kafelków akcji i profili (używane w osobnych stronach zakładek) -->
         <Style x:Key="ActionTileButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="White"/>

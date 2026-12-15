@@ -10,13 +10,18 @@
                            Foreground="#3B2F63"
                            HorizontalAlignment="Center"/>
             </Border>
-            <TextBlock Text="{Binding ValueText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       Foreground="{Binding ValueBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Margin="8,14"/>
+            <Viewbox Stretch="Uniform"
+                     StretchDirection="DownOnly"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     Margin="10,12">
+                <TextBlock Text="{Binding ValueText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Foreground="{Binding ValueBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           TextWrapping="NoWrap"
+                           TextTrimming="None"/>
+            </Viewbox>
         </DockPanel>
     </Border>
 </UserControl>

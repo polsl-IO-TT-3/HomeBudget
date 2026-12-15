@@ -86,28 +86,34 @@
             </Setter>
         </Style>
 
-        <!-- Styl okrągłego przycisku z logiem gospodarstwa (zmień gospodarstwo / wyloguj) -->
-        <Style x:Key="HouseholdLogoCircleButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="38"/>
+        <!-- Styl przycisku wylogowania z okrągłym logiem gospodarstwa i czytelnym napisem „Wyloguj” -->
+        <Style x:Key="LogoutLogoPillButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#94A3B8"/>
+            <Setter Property="BorderThickness" Value="1.3"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="OuterRing"
-                                CornerRadius="19"
-                                BorderBrush="#1E293B"
-                                BorderThickness="1.6"
-                                Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                        <Border x:Name="PillBorder"
+                                CornerRadius="18"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}"
+                                Padding="4,3,13,3"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="OuterRing" Property="BorderBrush" Value="#4F46E5"/>
-                                <Setter TargetName="OuterRing" Property="BorderThickness" Value="2.2"/>
+                                <Setter TargetName="PillBorder" Property="Background" Value="#F5F3FA"/>
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="#6B4FB8"/>
+                                <Setter Property="Foreground" Value="#4C3782"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="OuterRing" Property="Opacity" Value="0.85"/>
+                                <Setter TargetName="PillBorder" Property="Background" Value="#EFEBF8"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -139,22 +145,35 @@
                         Margin="0,0,12,0"
                         ToolTip="Zapisz kopię zapasową gospodarstwa do pliku JSON"/>
                 <Button Command="{Binding LogoutCommand}"
-                        Style="{StaticResource HouseholdLogoCircleButtonStyle}"
-                        Background="{Binding LoggedInWorkspace.LogoKolor}"
-                        ToolTip="Zmień gospodarstwo / Wyloguj">
-                    <Grid>
-                        <TextBlock Text="{Binding LoggedInWorkspace.LogoTekst}"
-                                   Foreground="{Binding LoggedInWorkspace.LogoTekstKolor}"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
+                        Style="{StaticResource LogoutLogoPillButtonStyle}"
+                        ToolTip="Wyloguj się i wróć do listy gospodarstw">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="28"
+                                Height="28"
+                                CornerRadius="14"
+                                BorderBrush="#1E293B"
+                                BorderThickness="1.2"
+                                Background="{Binding LoggedInWorkspace.LogoKolor}"
+                                Margin="0,0,8,0">
+                            <Grid>
+                                <TextBlock Text="{Binding LoggedInWorkspace.LogoTekst}"
+                                           Foreground="{Binding LoggedInWorkspace.LogoTekstKolor}"
+                                           FontSize="12.5"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                <Ellipse Visibility="{Binding LoggedInWorkspace.MaObrazekLogo, Converter={StaticResource BoolToVis}}">
+                                    <Ellipse.Fill>
+                                        <ImageBrush ImageSource="{Binding LoggedInWorkspace.LogoObrazekSource}" Stretch="UniformToFill"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Wyloguj"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center"/>
-                        <Ellipse Visibility="{Binding LoggedInWorkspace.MaObrazekLogo, Converter={StaticResource BoolToVis}}">
-                            <Ellipse.Fill>
-                                <ImageBrush ImageSource="{Binding LoggedInWorkspace.LogoObrazekSource}" Stretch="UniformToFill"/>
-                            </Ellipse.Fill>
-                        </Ellipse>
-                    </Grid>
+                    </StackPanel>
                 </Button>
             </StackPanel>
 

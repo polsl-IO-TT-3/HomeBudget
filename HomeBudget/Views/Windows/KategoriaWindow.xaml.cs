@@ -69,9 +69,41 @@ namespace HomeBudget
 
             Loaded += (s, e) =>
             {
+                AdjustWindowWidthToLimit();
                 NameBox.Focus();
                 NameBox.SelectAll();
             };
+        }
+
+        private void LimitBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            AdjustWindowWidthToLimit();
+        }
+
+        private void AdjustWindowWidthToLimit()
+        {
+            if (LimitBox == null || !IsLoaded) return;
+
+            var dpi = VisualTreeHelper.GetDpi(this);
+            var formatted = new FormattedText(
+                LimitBox.Text ?? string.Empty,
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                new Typeface(LimitBox.FontFamily, LimitBox.FontStyle, LimitBox.FontWeight, LimitBox.FontStretch),
+                LimitBox.FontSize,
+                Brushes.Black,
+                dpi.PixelsPerDip);
+
+            double desiredWindowWidth = Math.Max(MinWidth, formatted.Width + 96.0);
+            var workArea = SystemParameters.WorkArea;
+            desiredWindowWidth = Math.Min(desiredWindowWidth, Math.Max(MinWidth, workArea.Width - 40.0));
+
+            if (Math.Abs(Width - desiredWindowWidth) > 2.0)
+            {
+                double delta = desiredWindowWidth - Width;
+                Width = desiredWindowWidth;
+                Left = Math.Clamp(Left - (delta / 2.0), workArea.Left + 12.0, Math.Max(workArea.Left + 12.0, workArea.Right - Width - 12.0));
+            }
         }
 
         private void BuildIconButtons()

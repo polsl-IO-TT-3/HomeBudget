@@ -39,10 +39,18 @@
     </Page.Resources>
 
     <Grid Margin="14">
-        <components:DashboardSectionCard Title="CZŁONKOWIE GOSPODARSTWA DOMOWEGO (KLIKNIJ KAFELEK, ABY EDYTOWAĆ)"
+        <components:DashboardSectionCard Title="CZŁONKOWIE GOSPODARSTWA DOMOWEGO"
                                          HeaderBackground="#8FD3C7"
                                          HeaderForeground="#1E293B">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,18">
+            <DockPanel>
+                <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="10,6">
+                    <TextBlock Text="Wskazówka: kliknij kafelek członka gospodarstwa, aby edytować jego imię, kolor, awatar lub go usunąć"
+                               FontSize="11.5"
+                               Foreground="#64748B"
+                               VerticalAlignment="Center"/>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,18">
                 <WrapPanel Orientation="Horizontal">
                     <!-- Klikalne karty członków gospodarstwa -->
                     <ItemsControl ItemsSource="{Binding Members}">
@@ -115,6 +123,7 @@
                     </Button>
                 </WrapPanel>
             </ScrollViewer>
+            </DockPanel>
         </components:DashboardSectionCard>
     </Grid>
 </Page>

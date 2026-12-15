@@ -83,6 +83,8 @@ namespace HomeBudget.Models
         public ICommand NextMonthCommand { get; }
         public ICommand PreviousChartPeriodCommand { get; }
         public ICommand NextChartPeriodCommand { get; }
+        public ICommand SelectYearlyChartCommand { get; }
+        public ICommand SelectMonthlyChartCommand { get; }
         public ICommand ExportBackupCommand { get; }
         public ICommand ImportBackupCommand { get; }
         public ICommand LogoutCommand { get; }
@@ -98,6 +100,9 @@ namespace HomeBudget.Models
         public ICommand ResetAlertColorsCommand { get; }
 
         public event EventHandler? SettingsReloaded;
+        public event EventHandler? AmountsChanged;
+
+        public string LongestAmountDisplayText { get; private set; } = "0,00 zł";
 
         // Ustawienia bazy danych i powiadomień (delegowane do IBudgetApi)
         public string DatabasePath => _api.DatabasePath;
@@ -417,6 +422,8 @@ namespace HomeBudget.Models
             NextMonthCommand = new RelayCommand(_ => ChangeMonth(1));
             PreviousChartPeriodCommand = new RelayCommand(_ => ChangeChartPeriod(-1));
             NextChartPeriodCommand = new RelayCommand(_ => ChangeChartPeriod(1));
+            SelectYearlyChartCommand = new RelayCommand(_ => IsChartYearlyMode = true);
+            SelectMonthlyChartCommand = new RelayCommand(_ => IsChartYearlyMode = false);
             ExportBackupCommand = new RelayCommand(_ => ExportJson());
             ImportBackupCommand = new RelayCommand(_ => ImportJson());
             LogoutCommand = new RelayCommand(_ => _navigateLogout());
@@ -538,6 +545,45 @@ namespace HomeBudget.Models
                     Expenses = snapshot.TotalExpenses
                 }
             };
+
+            UpdateLongestAmountDisplayText();
+        }
+
+        private void UpdateLongestAmountDisplayText()
+        {
+            string longest = "0,00 zł";
+
+            void Consider(string? candidate)
+            {
+                if (!string.IsNullOrEmpty(candidate) && candidate.Length > longest.Length)
+                    longest = candidate;
+            }
+
+            Consider(TotalIncomeText);
+            Consider(TotalExpensesText);
+            Consider(RemainingBudgetText);
+            Consider(RecurringTotalText);
+            Consider(ChartTotalIncomeText);
+            Consider(ChartTotalExpensesText);
+            Consider(ChartBalanceText);
+
+            foreach (var tx in MonthlyTransactions)
+                Consider(tx.SignedAmountText);
+
+            foreach (var s in CategorySummaries)
+            {
+                Consider(s.PlannedLimitText);
+                Consider(s.ActualSpentText);
+            }
+
+            foreach (var s in IncomeCategorySummaries)
+                Consider(s.ActualSpentText);
+
+            foreach (var c in CategoryCards)
+                Consider(c.TotalAmountText);
+
+            LongestAmountDisplayText = longest;
+            AmountsChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnRecurringPaidChanged()
@@ -560,6 +606,12 @@ namespace HomeBudget.Models
             _api.SaveCategoriesVisibility(LoggedInWorkspace);
             RefreshDashboard();
             StatusMessage = "Zaktualizowano widoczność kategorii na Panelu podglądu.";
+        }
+
+        public void NotifyHouseholdUpdated()
+        {
+            OnPropertyChanged(nameof(CurrentHouseholdFilePath));
+            StatusMessage = $"Zaktualizowano dane gospodarstwa „{LoggedInWorkspace.Nazwa}”.";
         }
 
         private void UpdateCategoryTileSelectionStates()
