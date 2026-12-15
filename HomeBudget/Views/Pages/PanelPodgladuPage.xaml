@@ -1,0 +1,279 @@
+<Page x:Class="HomeBudget.PanelPodgladuPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:components="clr-namespace:HomeBudget.Components"
+      Title="Panel podglądu"
+      Background="White">
+    <ScrollViewer x:Name="OverviewScrollViewer"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="14"
+                  PreviewMouseWheel="OverviewScrollViewer_PreviewMouseWheel">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- WIERSZ 1: MIESIĄC + 3 KAFELKI KPI -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Button Command="{Binding PreviousMonthCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Width="34" Height="34" Padding="0" Margin="0,0,8,0"
+                                ToolTip="Poprzedni miesiąc">
+                            <Path Data="M 6,0 L 0,6 L 6,12"
+                                  Stroke="#1E293B"
+                                  StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"/>
+                        </Button>
+
+                        <TextBlock Text="{Binding SelectedMonthTitle}"
+                                   Width="200"
+                                   TextAlignment="Center"
+                                   FontFamily="Georgia"
+                                   FontSize="22"
+                                   FontStyle="Italic"
+                                   FontWeight="SemiBold"
+                                   Foreground="#1E293B"
+                                   VerticalAlignment="Center"/>
+
+                        <Button Command="{Binding NextMonthCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Width="34" Height="34" Padding="0" Margin="8,0,0,0"
+                                ToolTip="Następny miesiąc">
+                            <Path Data="M 0,0 L 6,6 L 0,12"
+                                  Stroke="#1E293B"
+                                  StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"/>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="miesięczny budżet" FontFamily="Georgia" FontStyle="Italic" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding PeriodRangeText}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <components:KpiCard Grid.Column="1" Title="AKTUALNY PRZYCHÓD" ValueText="{Binding TotalIncomeText}" Margin="6,0"/>
+                <components:KpiCard Grid.Column="2" Title="AKTUALNE WYDATKI" ValueText="{Binding TotalExpensesText}" Margin="6,0"/>
+                <components:KpiCard Grid.Column="3" Title="POZOSTAŁO W BUDŻECIE" ValueText="{Binding RemainingBudgetText}" ValueBrush="#15803D" Margin="6,0,0,0"/>
+            </Grid>
+
+            <!-- WIERSZ 2: OSTATNIE TRANSAKCJE | OPŁATY STAŁE | WYKRES KOŁOWY -->
+            <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.25*"/>
+                    <ColumnDefinition Width="1.25*"/>
+                    <ColumnDefinition Width="1.05*"/>
+                </Grid.ColumnDefinitions>
+
+                <components:DashboardSectionCard Grid.Column="0"
+                                                 Title="OSTATNIE TRANSAKCJE"
+                                                 HeaderBackground="#1D9A8E"
+                                                 Margin="0,0,10,0">
+                    <DataGrid ItemsSource="{Binding RecentTransactions}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              Background="White"
+                              RowHeight="34"
+                              Height="242"
+                              ToolTip="Podgląd ostatnich transakcji w wybranym miesiącu">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="68"/>
+                            <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="*" MinWidth="70"/>
+                            <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="105">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding SignedAmountText}"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="SemiBold"
+                                                   Margin="4,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#1E293B"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsIncome}" Value="True">
+                                                            <Setter Property="Foreground" Value="#15803D"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </components:DashboardSectionCard>
+
+                <components:DashboardSectionCard Grid.Column="1"
+                                                 Title="OPŁATY STAŁE / CYKLICZNE"
+                                                 HeaderBackground="#8FD3C7"
+                                                 HeaderForeground="#1E293B"
+                                                 TotalText="{Binding RecurringTotalText}"
+                                                 Margin="5,0">
+                    <DataGrid ItemsSource="{Binding RecurringExpenses}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              Background="White"
+                              RowHeight="34"
+                              Height="215">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="OPŁ." Binding="{Binding IsPaid, UpdateSourceTrigger=PropertyChanged}" Width="Auto" MinWidth="50"/>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="68" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="NAZWA" Binding="{Binding Title}" Width="*" MinWidth="70" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding Amount, StringFormat={}{0:N2} zł}" Width="Auto" MinWidth="102" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </components:DashboardSectionCard>
+
+                <components:DashboardSectionCard Grid.Column="2"
+                                                 Title="WYDATKI VS. BUDŻET"
+                                                 HeaderBackground="#D8CEF0"
+                                                 HeaderForeground="#3B2F63"
+                                                 Margin="10,0,0,0">
+                    <components:DonutChartControl SpentRatio="{Binding SpentRatio}" Margin="8"/>
+                </components:DashboardSectionCard>
+            </Grid>
+
+            <!-- WIERSZ 3: LIMITY I WYDATKI W KATEGORIACH -->
+            <components:DashboardSectionCard Grid.Row="2"
+                                             Title="LIMITY I WYDATKI W KATEGORIACH"
+                                             HeaderBackground="#F49AB8"
+                                             Margin="0,0,0,16">
+                <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserAddRows="False" CanUserDeleteRows="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                          Background="White" RowHeight="34" MaxHeight="220">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="120"/>
+                        <DataGridTextColumn Header="PLANOWANY LIMIT" Binding="{Binding PlannedLimitText}" Width="Auto" MinWidth="150"/>
+                        <DataGridTextColumn Header="RZECZYWISTE WYDATKI" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="165"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </components:DashboardSectionCard>
+
+            <!-- WIERSZ 4: OSOBNE BLOKI — WSZYSTKIE WYDATKI | WSZYSTKIE PRZYCHODY -->
+            <Grid Grid.Row="3" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <components:DashboardSectionCard Grid.Column="0"
+                                                 Title="WSZYSTKIE WYDATKI [PODSUMOWANIE]"
+                                                 HeaderBackground="#BBA8EB"
+                                                 TotalText="{Binding TotalExpensesText}">
+                    <DataGrid ItemsSource="{Binding CategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" CanUserDeleteRows="False"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                              Background="White" RowHeight="34" MaxHeight="210">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="100"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="110"/>
+                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" MinWidth="62"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </components:DashboardSectionCard>
+
+                <components:DashboardSectionCard Grid.Column="2"
+                                                 Title="WSZYSTKIE PRZYCHODY [PODSUMOWANIE]"
+                                                 HeaderBackground="#1D9A8E"
+                                                 TotalText="{Binding TotalIncomeText}">
+                    <DataGrid ItemsSource="{Binding IncomeCategorySummaries}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" CanUserDeleteRows="False"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                              Background="White" RowHeight="34" MaxHeight="210">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="KATEGORIA" Binding="{Binding CategoryDisplay}" Width="*" MinWidth="100"/>
+                            <DataGridTextColumn Header="KWOTA" Binding="{Binding ActualSpentText}" Width="Auto" MinWidth="110"/>
+                            <DataGridTextColumn Header="%" Binding="{Binding SharePercentText}" Width="Auto" MinWidth="62"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </components:DashboardSectionCard>
+            </Grid>
+
+            <!-- WIERSZ 5: OSOBNE KAFELKI WYBRANYCH KATEGORII (PRZECIĄGANE MYSZKĄ ZA NAGŁÓWEK) -->
+            <StackPanel Grid.Row="4" Visibility="{Binding HasCategoryCards, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal" Margin="2,0,0,8">
+                    <TextBlock Text="WYBRANE KATEGORIE — OSOBNE KAFELKI"
+                               FontSize="12" FontWeight="Bold" Foreground="#475569"/>
+                    <TextBlock Text="   (chwyć nagłówek myszką ⋮⋮ i przeciągnij na inną kategorię, aby zmienić kolejność)"
+                               FontSize="11.5" FontStyle="Italic" Foreground="#64748B"/>
+                </StackPanel>
+
+                <ItemsControl ItemsSource="{Binding CategoryCards}" Margin="-6,0" VerticalAlignment="Top">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <components:DashboardSectionCard Title="{Binding HeaderTitle}"
+                                 HeaderBackground="{Binding HeaderColor}"
+                                 HeaderForeground="#1E293B"
+                                 TotalText="{Binding TotalAmountText}"
+                                 IsDraggableHeader="True"
+                                 CardReordered="CategoryCard_CardReordered"
+                                 Margin="6,0,6,14">
+                                <DataGrid ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" CanUserDeleteRows="False"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                                      Background="White" RowHeight="32" Height="185">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="DATA" Binding="{Binding Date, StringFormat=dd.MM}" Width="Auto" MinWidth="66"/>
+                                        <DataGridTextColumn Header="NAZWA" Binding="{Binding TitleDisplay}" Width="*" MinWidth="65"/>
+                                        <DataGridTextColumn Header="OD KOGO" Binding="{Binding ProfileDisplayName}" Width="Auto" MinWidth="80"/>
+                                        <DataGridTemplateColumn Header="KWOTA" Width="Auto" MinWidth="105">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding SignedAmountText}"
+                                                               VerticalAlignment="Center"
+                                                               FontWeight="SemiBold">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#1E293B"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsIncome}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#15803D"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </components:DashboardSectionCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

@@ -1,37 +1,32 @@
 using System.Windows;
 
-namespace HomeBudget;
-
-public partial class LogowanieWindow : Window
+namespace HomeBudget
 {
-    private readonly Func<string, bool> _sprawdzHaslo;
-
-    internal LogowanieWindow(string nazwa, Func<string, bool> sprawdzHaslo, bool usuwanie)
+    public partial class LogowanieWindow : Window
     {
-        InitializeComponent();
-        _sprawdzHaslo = sprawdzHaslo;
-        WorkspaceTitleText.Text = nazwa;
-        if (usuwanie)
+        private readonly Gospodarstwo _gospodarstwo;
+
+        public LogowanieWindow(Gospodarstwo gospodarstwo, string tytulOkna = "Logowanie", string tekstPrzycisku = "Loguj")
         {
-            Title = "Usuwanie gospodarstwa";
-            PromptText.Text = "Potwierdź trwałe usunięcie hasłem";
-            ConfirmButton.Content = "Usuń";
-            ConfirmButton.ToolTip = "Usuń wybrane gospodarstwo";
+            InitializeComponent();
+            _gospodarstwo = gospodarstwo;
+            Title = tytulOkna;
+            WorkspaceTitleText.Text = gospodarstwo.Nazwa;
+            ConfirmButton.Content = tekstPrzycisku;
+            HasloBox.Focus();
         }
 
-        Loaded += (_, _) => HasloBox.Focus();
-    }
-
-    private void Loguj_Click(object sender, RoutedEventArgs e)
-    {
-        if (_sprawdzHaslo(HasloBox.Password))
+        private void Loguj_Click(object sender, RoutedEventArgs e)
         {
-            DialogResult = true;
-            return;
+            if (_gospodarstwo.SprawdzHaslo(HasloBox.Password))
+            {
+                DialogResult = true;
+                Close();
+            }
+            else
+            {
+                ErrorText.Text = "Nieprawidłowe hasło.";
+            }
         }
-
-        ErrorText.Text = "Nieprawidłowe hasło.";
-        HasloBox.SelectAll();
-        HasloBox.Focus();
     }
 }

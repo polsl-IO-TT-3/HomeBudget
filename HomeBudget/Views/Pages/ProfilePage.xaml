@@ -1,0 +1,120 @@
+<Page x:Class="HomeBudget.ProfilePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:components="clr-namespace:HomeBudget.Components"
+      Title="Profile"
+      Background="White">
+    <Page.Resources>
+        <Style x:Key="MemberCardButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="170"/>
+            <Setter Property="Height" Value="184"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1.3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CardBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="#EFF6FF"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#1E293B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="#DBEAFE"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="14">
+        <components:DashboardSectionCard Title="CZŁONKOWIE GOSPODARSTWA DOMOWEGO (KLIKNIJ KAFELEK, ABY EDYTOWAĆ)"
+                                         HeaderBackground="#8FD3C7"
+                                         HeaderForeground="#1E293B">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,18">
+                <WrapPanel Orientation="Horizontal">
+                    <!-- Klikalne karty członków gospodarstwa -->
+                    <ItemsControl ItemsSource="{Binding Members}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource MemberCardButtonStyle}"
+                                        Margin="0,0,14,14"
+                                        Tag="{Binding}"
+                                        Click="EditMember_Click"
+                                        ToolTip="Kliknij, aby edytować imię, kolor, awatar lub usunąć członka">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Border Width="76" Height="76"
+                                                CornerRadius="20"
+                                                Background="{Binding Kolor}"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,0,0,12">
+                                            <TextBlock Text="{Binding AvatarDisplay}"
+                                                       FontSize="30"
+                                                       FontWeight="Bold"
+                                                       Foreground="White"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Nazwa}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="#1E293B"
+                                                   HorizontalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="140"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Kafelek "+" obok członków do dodawania nowych osób -->
+                    <Button Style="{StaticResource AddMemberCardButtonStyle}"
+                            Margin="0,0,14,14"
+                            Click="OpenAddMember_Click"
+                            ToolTip="Dodaj nowego członka gospodarstwa">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border Width="64" Height="64"
+                                    CornerRadius="32"
+                                    Background="#F3EEFC"
+                                    BorderBrush="#7C5CBF"
+                                    BorderThickness="1.6"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,12">
+                                <Path Data="M 12,0 L 12,24 M 0,12 L 24,12"
+                                      Width="24" Height="24"
+                                      Stroke="#7C5CBF"
+                                      StrokeThickness="2.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Dodaj członka"
+                                       FontSize="13.5"
+                                       FontWeight="Bold"
+                                       Foreground="#1E293B"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </ScrollViewer>
+        </components:DashboardSectionCard>
+    </Grid>
+</Page>

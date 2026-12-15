@@ -22,7 +22,7 @@
                    Foreground="#64748B"
                    Margin="0,0,0,6"/>
 
-        <TextBlock x:Name="PromptText" Grid.Row="1"
+        <TextBlock Grid.Row="1"
                    Text="Wpisz hasło"
                    FontSize="15"
                    FontWeight="SemiBold"

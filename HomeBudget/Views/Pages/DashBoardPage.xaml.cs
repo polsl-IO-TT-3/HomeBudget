@@ -1,87 +1,85 @@
-using System.Windows.Media;
-using HomeBudget.Components;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using HomeBudget.Services;
-using Microsoft.Win32;
+using HomeBudget.Models;
 
-namespace HomeBudget;
-
-public partial class DashboardPage : UserControl
+namespace HomeBudget
 {
-    private readonly DashboardSession _session;
-    private readonly BudgetPreviewPage _preview;
-    private readonly Action _logout;
-    private readonly BudgetTransactions _transactions;
-
-    internal DashboardPage(DashboardSession session, Action logout)
+    public partial class DashboardPage : Page
     {
-        InitializeComponent();
-        _session = session;
-        _logout = logout;
-        _preview = new BudgetPreviewPage(session);
-        _transactions = new BudgetTransactions(session);
+        private readonly DashboardViewModel _viewModel;
 
-        PreviewTab.Content = _preview;
-        TransactionsTab.Content = new TransactionsPage(_transactions, session);
-        CategoriesTab.Content = new CategoriesPage(_transactions);
-        ProfilesTab.Content = new ProfilesPage(session);
-        SettingsTab.Content = new SettingsPage(session, _preview.RestoreReminders, ExportBackup_Click);
-        ReminderList.ItemsSource = _preview.Reminders;
-        DataContext = session;
-        var appearance = session.Workspace.Avatar;
-        var photo = AvatarEditor.ReadPhoto(appearance.Image);
-        HouseholdAvatar.Background = photo is null
-            ? (Brush)new BrushConverter().ConvertFromString(appearance.Color)!
-            : new ImageBrush(photo) { Stretch = Stretch.UniformToFill };
-        HouseholdGlyph.Foreground = ColorPickerWindow.Contrast(appearance.Color);
-        HouseholdGlyph.Text = photo is not null ? "" : string.IsNullOrEmpty(appearance.Icon)
-            ? AvatarEditor.Initials(session.Workspace.Nazwa) : appearance.Icon;
-    }
-
-    private void QuickExpense_Click(object sender, RoutedEventArgs e) => OpenQuickTransaction(false);
-
-    private void QuickIncome_Click(object sender, RoutedEventArgs e) => OpenQuickTransaction(true);
-
-    private void OpenQuickTransaction(bool income)
-    {
-        new EditTransactionWindow(_transactions, null, income) { Owner = Window.GetWindow(this) }.ShowDialog();
-    }
-
-    private void ExportBackup_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog
+        public DashboardPage(Gospodarstwo gospodarstwo)
         {
-            FileName = $"Budzet_{_session.Workspace.Nazwa}_{_session.SelectedMonth:yyyy_MM}.json",
-            Filter = "Plik JSON (*.json)|*.json"
-        };
+            InitializeComponent();
+            _viewModel = new DashboardViewModel(
+                gospodarstwo,
+                navigateLogout: () =>
+                {
+                    if (NavigationService != null)
+                    {
+                        NavigationService.Navigate(new ListaGospodarstwPage());
+                        while (NavigationService.CanGoBack)
+                        {
+                            NavigationService.RemoveBackEntry();
+                        }
+                    }
+                });
 
-        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
-            return;
+            DataContext = _viewModel;
 
-        try
-        {
-            _session.Export(dialog.FileName);
-            _session.StatusMessage = $"Wyeksportowano dane do pliku {Path.GetFileName(dialog.FileName)}.";
+            PanelPodgladuFrame.Navigate(new PanelPodgladuPage(_viewModel));
+            TransakcjeFrame.Navigate(new TransakcjePage(_viewModel));
+            WykresyFrame.Navigate(new WykresyPage(_viewModel));
+            KategorieFrame.Navigate(new KategoriePage(_viewModel));
+            ProfileFrame.Navigate(new ProfilePage(_viewModel));
+            UstawieniaFrame.Navigate(new UstawieniaPage(_viewModel));
+
+            Loaded += (s, e) =>
+            {
+                var okno = Window.GetWindow(this);
+                if (okno != null)
+                {
+                    okno.Title = $"Budżet domowy — {gospodarstwo.Nazwa}";
+                }
+            };
         }
-        catch (Exception ex)
+
+        private void OpenAddExpense_Click(object sender, RoutedEventArgs e)
         {
-            _session.StatusMessage = ex.Message;
+            var okno = new TransakcjaWindow(
+                _viewModel.LoggedInWorkspace,
+                edytowanaTransakcja: null,
+                occurrenceDate: null,
+                domyslnyTyp: TypTransakcji.Wydatek)
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (okno.ShowDialog() == true && okno.ZapisanaTransakcja != null)
+            {
+                _viewModel.RefreshDashboard();
+                _viewModel.StatusMessage = okno.KomunikatPoZapisie
+                    ?? $"Dodano wydatek: „{okno.ZapisanaTransakcja.Title}” ({okno.ZapisanaTransakcja.Amount:N2} zł).";
+            }
         }
-    }
 
-    private void Logout_Click(object sender, RoutedEventArgs e) => _logout();
+        private void OpenAddIncome_Click(object sender, RoutedEventArgs e)
+        {
+            var okno = new TransakcjaWindow(
+                _viewModel.LoggedInWorkspace,
+                edytowanaTransakcja: null,
+                occurrenceDate: null,
+                domyslnyTyp: TypTransakcji.Przychod)
+            {
+                Owner = Window.GetWindow(this)
+            };
 
-    private void PayReminder_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { DataContext: PrzypomnienieItem reminder })
-            _preview.MarkPaid(reminder);
-    }
-
-    private void DismissReminder_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { DataContext: PrzypomnienieItem item })
-            _preview.DismissReminder(item);
+            if (okno.ShowDialog() == true && okno.ZapisanaTransakcja != null)
+            {
+                _viewModel.RefreshDashboard();
+                _viewModel.StatusMessage = okno.KomunikatPoZapisie
+                    ?? $"Dodano przychód: „{okno.ZapisanaTransakcja.Title}” ({okno.ZapisanaTransakcja.Amount:N2} zł).";
+            }
+        }
     }
 }
